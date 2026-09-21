@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>こけこけのタブの預かり所 — akifumi の Chrome 拡張機能</title>
+  <meta name="description" content="こけこけのタブの預かり所（MOSSU Tab Parking）は、開いているタブを端末内に預けて必要なときに復元する Chrome 拡張機能です。プライバシーポリシーを英語・日本語で掲載しています。">
+  <link rel="canonical" href="https://a-kifumi.github.io/ja/mossu-tab-parking/">
+  <link rel="alternate" hreflang="en" href="https://a-kifumi.github.io/mossu-tab-parking/">
+  <link rel="alternate" hreflang="ja" href="https://a-kifumi.github.io/ja/mossu-tab-parking/">
+  <link rel="alternate" hreflang="x-default" href="https://a-kifumi.github.io/mossu-tab-parking/">
+  <meta name="author" content="akifumi">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="こけこけのタブの預かり所 — Chrome 拡張機能">
+  <meta property="og:description" content="開いているタブをセットとして預け、必要なときに復元する、端末内保存が基本の Chrome 拡張機能。">
+  <meta property="og:url" content="https://a-kifumi.github.io/ja/mossu-tab-parking/">
+  <meta property="og:locale" content="ja_JP">
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --text: #e8eaed;
+      --muted: #9aa3b0;
+      --accent: #6ea8fe;
+      --border: #2a2f3a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 48px 20px 72px; }
+    .langbar { margin-bottom: 24px; font-size: 0.9rem; }
+    .langbar a { color: var(--accent); text-decoration: none; }
+    .langbar a:hover { text-decoration: underline; }
+    .langbar .current { color: var(--muted); }
+    .langbar .sep { color: var(--border); margin: 0 8px; }
+    .back { margin-bottom: 28px; font-size: 0.9rem; }
+    .back a { color: var(--accent); text-decoration: none; }
+    .back a:hover { text-decoration: underline; }
+    .product-head {
+      display: flex; gap: 16px; align-items: flex-start; margin-bottom: 10px;
+    }
+    .product-head img {
+      width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
+    }
+    h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+    .aka { color: var(--muted); font-size: 0.95rem; margin: 0 0 8px; }
+    .status { color: var(--muted); font-size: 0.92rem; margin: 0 0 24px; }
+    h2 { font-size: 1.12rem; margin: 36px 0 12px; }
+    h3 { font-size: 1rem; margin: 24px 0 8px; }
+    p, li { font-size: 0.96rem; }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 1.4rem; }
+    li { margin-bottom: 8px; color: var(--muted); }
+    li strong { color: var(--text); }
+    a { color: var(--accent); }
+    .page-nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 32px; }
+    .page-nav a {
+      font-size: 0.86rem; text-decoration: none; color: var(--accent);
+      border: 1px solid var(--border); padding: 7px 13px; border-radius: 9px;
+    }
+    .shots { display: grid; gap: 18px; margin: 0 0 8px; }
+    .shots figure { margin: 0; }
+    .shots img {
+      width: 100%; height: auto; border-radius: 12px;
+      border: 1px solid var(--border); display: block; background: var(--surface);
+    }
+    .shots figcaption { color: var(--muted); font-size: 0.86rem; margin-top: 8px; }
+    .policy-jump { color: var(--muted); font-size: 0.92rem; margin: 0 0 24px; }
+    .policy-block + .policy-block {
+      margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--border);
+    }
+    .policy-block h2:first-child { margin-top: 0; }
+    footer {
+      margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 0.88rem;
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 36px 16px 56px; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="langbar" aria-label="Language">
+      <a href="/mossu-tab-parking/" hreflang="en">English</a><span class="sep">·</span><span class="current">日本語</span>
+    </nav>
+    <p class="back"><a href="/ja/">← ポートフォリオに戻る</a></p>
+
+    <div class="product-head">
+      <img src="/images/mossu-tab-parking/icon.png" width="128" height="128" alt="こけこけのタブの預かり所のアイコン。フォルダを抱えた苔のキャラクター">
+      <div>
+        <h1>こけこけのタブの預かり所</h1>
+        <p class="aka">MOSSU Tab Parking</p>
+      </div>
+    </div>
+    <p class="status">Chrome 拡張機能 · バージョン 0.1.0 · Chrome ウェブストアには未掲載</p>
+
+    <nav class="page-nav" aria-label="このページ内">
+      <a href="#overview">概要</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#privacy-ja">日本語のプライバシーポリシー</a>
+    </nav>
+
+    <section id="overview">
+      <p>
+        「こけこけのタブの預かり所」は、あとで見たいタブを閉じられずに増やしてしまう人向けに作った
+        Chrome 拡張機能です。対象のタブをセットとしてこの端末に預け、必要なときに1件ずつ、
+        またはセットごと復元できます。
+      </p>
+      <p>
+        保存の正本は、このブラウザの拡張機能内 IndexedDB です。Chrome ブックマークへの復旧用コピーは任意で、
+        初期状態ではオフです。ページ本文や入力フォームは読み取りません。保存した URL やタイトルを、
+        開発者が運営するサーバーへ自動送信する処理もありません。
+      </p>
+
+      <h2>できること</h2>
+      <ul>
+        <li><strong>ウィンドウ単位、またはもっと狭い範囲で預ける。</strong> ツールバーや右クリックから、現在のウィンドウ、このタブだけ、左・右、ほかのタブ、すべてのウィンドウを選べます。</li>
+        <li><strong>あとから探して開き直す。</strong> タイトルやドメインで検索し、1件の復元もセットごとの復元もできます。セットに名前を付けたり、黄・赤の付箋を付けたりできます。</li>
+        <li><strong>作業中のタブは残す。</strong> 固定タブ、シークレットのタブ、読み込み中のタブ、Chrome の内部ページは預かり対象から外れます。</li>
+        <li><strong>手元にコピーを残せる。</strong> JSON の書き出し・読み込み、URL 一覧（OneTab の公開書き出し形式を含む）の取り込み、クリップボードへのコピーに対応します。</li>
+      </ul>
+
+      <h2>保存の考え方</h2>
+      <p>
+        このブラウザプロファイル上の IndexedDB が正本です。任意のブックマーク復旧用コピーをオンにして権限を許可すると、
+        URL とタイトルのコピーを専用フォルダへ書き込み、照合してから元のタブを閉じます。不確かなときは元のタブを閉じません。
+        これは確認のための手順であり、データが絶対に失われないことの保証ではありません。
+      </p>
+      <p>
+        保存したセットは日付の層として並びます。古い日へスクロールすると地層のように見え、化石や苔の仲間が現れます。
+        これは一覧をたどるための見せ方で、保存される内容（URL、タイトル、セットの付帯情報）は変わりません。
+      </p>
+    </section>
+
+    <div class="shots">
+      <figure>
+        <img src="/images/mossu-tab-parking/ja/screenshot-01.jpg" width="1280" height="800" alt="現在のウィンドウを保存する操作。複数の開いているタブが、1つの保存一覧にまとまる画面">
+        <figcaption>現在のウィンドウを預けます。固定タブとシークレットタブは対象外です。</figcaption>
+      </figure>
+      <figure>
+        <img src="/images/mossu-tab-parking/ja/screenshot-03.jpg" width="1280" height="800" alt="本日・昨日・先週と日付の層に分かれた保存セットの一覧">
+        <figcaption>預けるほど、過去のセットが日付の層として残ります。</figcaption>
+      </figure>
+      <figure>
+        <img src="/images/mossu-tab-parking/ja/screenshot-04.jpg" width="1280" height="800" alt="IndexedDB を正本、Chrome ブックマークを任意の復旧用コピーとする設定画面。アカウントは不要">
+        <figcaption>ブックマーク復旧はコピーであり、第二の正本ではありません。アカウントは不要です。</figcaption>
+      </figure>
+    </div>
+
+    <section id="privacy" aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">プライバシーポリシー</h2>
+      <p class="policy-jump">
+        英語を先に、続いて日本語を掲載しています。
+        <a href="#privacy-en" hreflang="en">English</a>
+        ·
+        <a href="#privacy-ja">日本語</a>
+      </p>
+
+      <article class="policy-block" id="privacy-en" lang="en">
+        <h2>Privacy Policy (English)</h2>
+        <p class="status">MOSSU Tab Parking 0.1.0 · Effective and last updated: September 21, 2026 · Operator: Akifumi Yoshimura</p>
+
+        <p>
+          This Privacy Policy describes how <strong>MOSSU Tab Parking</strong> (Japanese name:
+          こけこけのタブの預かり所), a Chrome extension developed by Akifumi Yoshimura, handles
+          information when you use it. The extension saves, organizes, finds, and restores browser
+          tabs. Related features include search, sticky flags, an optional recovery copy, importing
+          and exporting, consistency checks, and diagnostics. There is also a separate introduction
+          page for a companion iPhone app, with an embedded YouTube video and external links.
+        </p>
+
+        <h3>Summary</h3>
+        <ul>
+          <li><strong>No account is required</strong> to save tabs or to turn on bookmark recovery.</li>
+          <li><strong>Pages are not read.</strong> There is no content script that reads page bodies, form entries, cookies, or password fields.</li>
+          <li><strong>Local storage first.</strong> Saved tab records stay in this browser’s extension storage unless you export them or enable a bookmark recovery copy.</li>
+          <li><strong>No automatic upload to me.</strong> The extension does not automatically send saved URLs, titles, or diagnostic files to a server I operate.</li>
+          <li><strong>YouTube only on the introduction page.</strong> Displaying that page loads an embedded player and connects to YouTube.</li>
+        </ul>
+
+        <h3>Information accessed and stored</h3>
+        <p>
+          Chrome tab APIs provide tab URLs, page titles, favicon URLs, ordering, window and tab
+          identifiers, and states such as pinned or incognito. Where available and permitted, group
+          information can include a name and color. Tab information is used to select eligible pages
+          for saving and to update context-menu availability when tabs change. Those menu updates
+          do not create a continuously retained browsing-history log.
+        </p>
+        <p>
+          Saved entries include URLs, titles, timestamps, set names, and related organization data.
+          Depending on the website, a URL or title may contain personal identifiers, message
+          subjects, sensitive information, or authentication parameters. The extension does not
+          automatically remove URL query strings or fragments.
+        </p>
+        <p>
+          The extension reads files or pasted URL lists that you choose to import. It keeps
+          preferences such as appearance, language, excluded sites, restore behavior, onboarding
+          state, bookmark-backup choice, and sticky flags. Operation types, progress, timestamps,
+          error codes, and consistency information may be recorded for recovery and diagnostics.
+        </p>
+
+        <h3>Storage, backup, and synchronization</h3>
+        <p>
+          Saved tab records and operation records are held in the extension’s IndexedDB storage.
+          Settings are stored in <code>chrome.storage.local</code>. Browser-run identifiers and
+          related temporary state use <code>chrome.storage.session</code>. Some UI preferences and
+          sticky flags use <code>localStorage</code>. The extension does not use
+          <code>chrome.storage.sync</code>.
+        </p>
+        <p>
+          Bookmark recovery is optional. If you enable it and grant bookmark access, the extension
+          creates copies of URLs, titles, and recovery metadata in dedicated Chrome bookmark folders.
+          It reads the bookmark tree to locate those folders and manage their entries. Local tab
+          saving is available without this recovery copy.
+        </p>
+        <p>
+          Chrome may synchronize recovery bookmarks through your Google account and other signed-in
+          devices according to your browser settings. The extension prefers a local-only bookmark
+          location where Chrome exposes one, but it cannot promise that every recovery folder is
+          excluded from synchronization.
+        </p>
+        <p>
+          Recovery after uninstalling requires an existing recovery copy whose bookmarks remain
+          available. Uninstalling can remove the extension’s own storage; it does not necessarily
+          remove bookmarks or exported files. Keep an independent JSON export of important collections.
+        </p>
+
+        <h3>Network connections and third parties</h3>
+        <p>
+          The extension does not automatically send saved tab URLs, titles, or exported diagnostic
+          files to a developer-operated server.
+        </p>
+        <p>
+          To display site icons, it passes saved page URLs to Chrome’s favicon API. Chrome controls
+          icon caching and retrieval; this is not a promise that icon display never involves network
+          activity. Restoring a tab opens the original website and causes ordinary website requests.
+        </p>
+        <p>
+          The companion-app introduction page contains a lazy-loaded YouTube iframe using
+          youtube-nocookie.com. Loading the player connects to YouTube even before you necessarily
+          start playback. Do not interpret privacy-enhanced embedding as a guarantee of no data
+          handling. YouTube may receive ordinary request information, including IP address and
+          browser information, and process player interactions under its own policies.
+        </p>
+        <p>
+          For the two configured video embeds, a narrowly scoped Chrome request rule sets a Referer
+          containing a synthetic application origin based on the extension ID. The player URL also
+          includes this origin and the selected language. The extension does not add saved-tab URLs
+          or titles to these video requests. These rules apply to extension-initiated video subframes,
+          not arbitrary browsing requests.
+        </p>
+        <p>
+          External links to the companion website, YouTube, and the App Store open services with
+          their own privacy practices. You control where exported JSON files and copied URLs are
+          stored or shared.
+        </p>
+
+        <h3>Retention and deletion</h3>
+        <p>
+          Active saved sets have no fixed automatic expiration. Deleted sets are designed to be
+          removed from IndexedDB by scheduled cleanup after seven days. The actual cleanup time
+          depends on Chrome and extension execution. Individual-tab deletion and retention after
+          restoration depend on the operation and your preferences.
+        </p>
+        <p>
+          When recovery copies are enabled, deleting a set can leave a copy in the recovery bookmark
+          trash folder. The current implementation does not give that bookmark trash a fixed
+          automatic expiration. Turning off recovery can leave existing copies unless you choose to
+          delete the recovery folder.
+        </p>
+        <p>
+          For complete removal, consider all copies: extension data, dedicated Chrome bookmark
+          folders including their trash, synced bookmark copies, and exported files. Removing only
+          one copy does not necessarily remove the others. Use Chrome’s controls to manage its
+          synchronized data. Uninstalling the extension removes its own storage but may leave
+          bookmarks and files you exported.
+        </p>
+
+        <h3>Security and diagnostics</h3>
+        <p>
+          The extension writes and checks stored records before closing eligible source tabs. When
+          the optional recovery copy is enabled, it also verifies the bookmark copy. These checks
+          are not a guarantee of permanent storage or zero data loss. The extension does not
+          implement its own encryption layer for stored tab records. Protect your device and browser
+          profile, and keep independent exports where appropriate.
+        </p>
+        <p>
+          Diagnostic exports are initiated by you. They are designed to contain versions, operation
+          states, error codes, counts, and consistency information rather than saved page URLs or
+          titles. They are not automatically uploaded. Review a file before sharing it.
+        </p>
+        <p>
+          If you contact me through the public channels below, I use that message only to respond
+          to the inquiry. This extension does not operate a separate customer database. I do not
+          currently use processors to handle support mail for this product.
+        </p>
+
+        <h3>Permissions</h3>
+        <ul>
+          <li><strong>tabs</strong> — Read URLs, titles, positions, and states of tabs in the chosen save scope; restore pages; refresh context-menu availability. Not used to read page bodies.</li>
+          <li><strong>favicon</strong> — Show site icons next to saved pages via Chrome’s favicon API.</li>
+          <li><strong>contextMenus</strong> — Right-click actions to open the list, choose a save scope, or exclude the current site.</li>
+          <li><strong>storage</strong> — Keep settings and temporary run state on this device. <code>chrome.storage.sync</code> is not used.</li>
+          <li><strong>alarms</strong> — Schedule maintenance such as recovery-copy checks and cleanup of expired deleted sets.</li>
+          <li><strong>bookmarks</strong> (optional) — Create and verify a recovery copy after you turn that copy on. Local saving still works without it.</li>
+          <li><strong>tabGroups</strong> (optional) — Restore original tab groups when that metadata exists. The extension does not invent new groups.</li>
+          <li><strong>declarativeNetRequestWithHostAccess</strong> and <strong>youtube-nocookie.com</strong> — Set a Referer for two introduction-video embeds initiated by the extension. Not used for arbitrary browsing.</li>
+        </ul>
+
+        <h3>Limited Use</h3>
+        <p>
+          Use of information received from Google APIs complies with the Chrome Web Store User Data
+          Policy, including Limited Use requirements. Saved-tab data is used for tab management and
+          related recovery and diagnostics, not for advertising, creditworthiness, or lending
+          decisions. Sale, transfer, and human access stay within the uses permitted by that policy.
+        </p>
+
+        <h3>What this extension does not do</h3>
+        <ul>
+          <li>It does not request access to all websites or inject scripts into the pages you visit.</li>
+          <li>It does not sell, rent, or trade your personal information.</li>
+          <li>It does not use the extension to build advertising profiles.</li>
+          <li>It does not knowingly collect information from children under 13.</li>
+        </ul>
+
+        <h3>Changes</h3>
+        <p>
+          When this policy changes, the updated text is published on this page with a new
+          “last updated” date. If a change materially affects how tab data is handled, I will also
+          note it on this page.
+        </p>
+
+        <h3>Contact</h3>
+        <p>
+          Developer: Akifumi Yoshimura<br>
+          Questions about this policy or MOSSU Tab Parking:
+          <a href="https://x.com/akifumiweb" target="_blank" rel="noopener">@akifumiweb on X</a>
+          or
+          <a href="https://github.com/a-kifumi" target="_blank" rel="noopener">GitHub</a>.
+        </p>
+      </article>
+
+      <article class="policy-block" id="privacy-ja" lang="ja">
+        <h2>プライバシーポリシー（日本語）</h2>
+        <p class="status">こけこけのタブの預かり所 / MOSSU Tab Parking 0.1.0 · 制定・最終更新: 2026年9月21日 · 運営者: akifumi（吉村 明史）</p>
+
+        <p>
+          本プライバシーポリシーは、akifumi（吉村 明史）が開発する Chrome 拡張機能
+          <strong>こけこけのタブの預かり所（MOSSU Tab Parking）</strong>
+          が、利用時にどのような情報を扱うかを説明します。本拡張機能は、ブラウザのタブを保存・整理し、
+          必要なときに復元するために情報を扱います。保存一覧の検索、付箋、任意の復旧用コピー、
+          読み込み・書き出し、整合性の確認と障害診断に利用します。別途、コンパニオン iPhone アプリの紹介ページがあり、
+          YouTube の埋め込み動画と外部リンクを含みます。
+        </p>
+
+        <h3>概要</h3>
+        <ul>
+          <li><strong>アカウントは不要です。</strong> タブの保存や、ブックマーク復旧用コピーの有効化にログインは求めません。</li>
+          <li><strong>ページ本文は読みません。</strong> ウェブページ本文、フォーム入力、Cookie、パスワード欄を読み取る content script はありません。</li>
+          <li><strong>保存は端末内が基本です。</strong> 保存したタブの記録はこのブラウザの拡張機能内に置かれます。書き出しや、任意のブックマーク復旧用コピーを除き、外部へ自動送信しません。</li>
+          <li><strong>開発者サーバーへの自動送信はありません。</strong> URL・タイトル・診断ファイルを、開発者が運営するサーバーへ自動で送る処理はありません。</li>
+          <li><strong>紹介ページのみ YouTube に接続します。</strong> そのページを表示すると埋め込みプレーヤーが読み込まれ、YouTube へ接続します。</li>
+        </ul>
+
+        <h3>取り扱う情報と取得方法</h3>
+        <p>
+          Chrome のタブ API から、URL、ページタイトル、favicon の URL、並び順、ウィンドウ・タブ識別子、
+          固定・シークレット等の状態を取得します。利用可能で許可されている場合は、グループの名前・色なども取得します。
+          保存操作時の対象選択に加え、タブが切り替わったり更新されたりした際のメニューの有効・無効判定にもタブ情報を参照します。
+          後者を閲覧履歴として継続保存する仕組みはありません。
+        </p>
+        <p>
+          保存対象の URL・タイトル、保存日時、セット名等を保持します。URL やタイトルには、利用先サイトによって
+          個人情報、件名、認証用のパラメータなどが含まれることがあります。URL のクエリやフラグメントを自動除去する仕組みはありません。
+        </p>
+        <p>
+          ユーザーが選択したファイルや貼り付けた URL 一覧を、インポートのために読み取ります。
+          表示設定、言語、除外するサイト、復元後の動作、初回案内の状態、ブックマーク復旧用コピーの選択、付箋を保持します。
+          復旧・診断のため、操作の種別・進行状態・時刻・エラーコード等も記録します。
+        </p>
+
+        <h3>保存先と共有・同期</h3>
+        <p>
+          保存したタブと操作記録は、拡張機能内の IndexedDB に保持します。設定は
+          <code>chrome.storage.local</code>、起動セッションの識別子等は
+          <code>chrome.storage.session</code>、付箋や一部の描画設定は
+          <code>localStorage</code> 等に保持します。<code>chrome.storage.sync</code> は使用していません。
+        </p>
+        <p>
+          ブックマークへの復旧用コピーは任意です。有効にしてブックマーク権限を許可した場合のみ、
+          URL・タイトル等を Chrome ブックマーク内の専用フォルダに保存します。既存のブックマークツリーを参照して
+          専用フォルダを識別します。復旧用コピーがなくても、端末内へのタブ保存はできます。
+        </p>
+        <p>
+          Chrome がローカル専用の保存先を提供する場合はそれを優先しますが、同期される場所が使用されることがあります。
+          Google アカウントと Chrome の設定に応じて、Google および同じアカウントの他の端末へ同期される場合があります。
+          この同期は Chrome の仕組みによって行われます。
+        </p>
+        <p>
+          拡張機能から開発者のサーバーに URL・タイトル・診断情報を自動送信する処理はありません。
+          エクスポートした JSON やクリップボードへコピーした URL は、ユーザー自身が保存先・共有先を管理します。
+        </p>
+
+        <h3>ネットワーク接続と第三者</h3>
+        <p>
+          保存一覧の favicon 表示には、Chrome の favicon API へ対象 URL を渡します。Chrome 内部のキャッシュ・取得処理について、
+          本拡張機能は通信が一切発生しないことを保証しません。保存したページを開くと、そのウェブサイトとの通常の通信が行われます。
+        </p>
+        <p>
+          コンパニオンアプリの紹介ページには、youtube-nocookie.com を使った YouTube の埋め込みがあります。
+          プレーヤーを読み込むと、再生開始前でも YouTube へ接続します。プライバシー強化埋め込みを、
+          データ取り扱いが無いことの保証と解釈しないでください。提供者は IP アドレスやブラウザ情報などの通常のリクエスト情報を受け取り、
+          その方針に従って処理する場合があります。
+        </p>
+        <p>
+          設定された2本の埋め込み動画について、拡張機能 ID に基づく合成オリジンを含む Referer を付ける、
+          範囲を限定した Chrome のリクエスト規則があります。プレーヤー URL にもこのオリジンと言語が含まれます。
+          保存したタブの URL やタイトルは、これらの動画リクエストには含めません。規則は拡張機能が開始する動画サブフレームに適用し、
+          通常の閲覧リクエストは改変しません。
+        </p>
+
+        <h3>保存期間と削除</h3>
+        <p>
+          利用中の保存セットに固定の自動削除期限はありません。一覧から削除したセットは、7日経過後の定期処理で
+          IndexedDB から整理される設計です。Chrome や拡張機能の動作状況により処理時刻は変動します。
+          単一タブの削除や復元後の保持状態は、操作と設定によって異なります。
+        </p>
+        <p>
+          復旧用コピーを有効にしている場合、セットを削除してもブックマーク側のゴミ箱フォルダにコピーが残ることがあり、
+          現在版ではそのコピーの自動消去期限はありません。復旧用コピーをオフにしても、フォルダを削除しない限り既存のコピーが残ることがあります。
+        </p>
+        <p>
+          完全な削除が必要な場合は、拡張機能の保存データに加え、Chrome ブックマークの該当専用フォルダ（ゴミ箱を含む）、
+          同期先、ユーザー自身が書き出した JSON 等も削除してください。どれか一つを消しても、他のコピーが残ることがあります。
+          同期先のデータは Chrome 側で確認してください。アンインストールで拡張機能内の保存データは消えますが、
+          ブックマークや書き出したファイルが同時に消えるとは限りません。
+        </p>
+
+        <h3>セキュリティと診断</h3>
+        <p>
+          保存先へ書き込み、確認してから対象のタブを閉じる仕組みを採用しています。任意の復旧用コピーが有効なときは、
+          ブックマーク側のコピーも照合します。ただし、損失のない永久保存を保証するものではありません。
+          拡張機能独自の保存データ暗号化は実装していません。端末・ブラウザの保護設定と併せ、大切な一覧は JSON で別途保管してください。
+        </p>
+        <p>
+          ユーザーが操作して書き出す診断情報には、拡張機能と Chrome のバージョン、操作の状態、エラーコード、件数、
+          整合性情報等が含まれます。保存 URL・タイトルを含めない設計で、自動送信されません。共有する前に内容を確認してください。
+        </p>
+        <p>
+          下記の公開窓口へ問い合わせをいただいた場合、その返答のためにメッセージを使用します。
+          本拡張機能向けの独自の顧客データベースは運用していません。サポートメールの委託先も現在はありません。
+        </p>
+
+        <h3>権限</h3>
+        <ul>
+          <li><strong>tabs</strong> — 選択した範囲のタブの URL・タイトル・位置・状態を読み取り、復元し、メニューの有効状態を更新します。ページ本文の読み取りには使いません。</li>
+          <li><strong>favicon</strong> — Chrome の favicon API で保存ページのアイコンを表示します。</li>
+          <li><strong>contextMenus</strong> — 右クリックから一覧を開く、保存範囲を選ぶ、サイトを除外する、といった操作を提供します。</li>
+          <li><strong>storage</strong> — 設定と一時的な実行状態をこの端末に保存します。<code>chrome.storage.sync</code> は使いません。</li>
+          <li><strong>alarms</strong> — 復旧用コピーの確認や、削除済みセットの整理などの定期処理に使います。</li>
+          <li><strong>bookmarks</strong>（任意） — 復旧用コピーをオンにした場合に、専用フォルダへコピーを作成・照合します。オフのままでも端末内への保存はできます。</li>
+          <li><strong>tabGroups</strong>（任意） — メタデータがある場合に、元のタブグループを復元します。新しいグループは作りません。</li>
+          <li><strong>declarativeNetRequestWithHostAccess</strong> と <strong>youtube-nocookie.com</strong> — 紹介動画2本の埋め込みに Referer を付けます。任意の閲覧には使いません。</li>
+        </ul>
+
+        <h3>Limited Use</h3>
+        <p>
+          本拡張機能による Google API から受け取った情報の使用は、Limited Use の要件を含む
+          Chrome ウェブストアのユーザーデータポリシーに従います。データはタブの保存・管理・復元と関連する復旧・診断のために使用し、
+          広告目的、信用力判断、融資目的には使用しません。許可された範囲を超えて販売・転送したり、人が閲覧したりしません。
+        </p>
+
+        <h3>行わないこと</h3>
+        <ul>
+          <li>全ウェブサイトへのアクセス要求や、閲覧中ページへのスクリプト注入は行いません。</li>
+          <li>個人情報の販売・貸与・取引は行いません。</li>
+          <li>広告プロファイルの構築に拡張機能を利用しません。</li>
+          <li>13歳未満から故意に情報を収集しません。</li>
+        </ul>
+
+        <h3>変更</h3>
+        <p>
+          ポリシーの変更は本ページへ反映し、更新日を記載します。タブデータの取り扱いに重要な変更がある場合も、本ページで知らせます。
+        </p>
+
+        <h3>お問い合わせ</h3>
+        <p>
+          開発者: akifumi（吉村 明史）<br>
+          本ポリシーまたは本拡張機能に関するお問い合わせ:
+          <a href="https://x.com/akifumiweb" target="_blank" rel="noopener">X（@akifumiweb）</a>
+          または
+          <a href="https://github.com/a-kifumi" target="_blank" rel="noopener">GitHub</a>。
+        </p>
+      </article>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 akifumi · こけこけのタブの預かり所は個人開発の Chrome 拡張機能です。</p>
+    </footer>
+  </div>
+</body>
+</html>
