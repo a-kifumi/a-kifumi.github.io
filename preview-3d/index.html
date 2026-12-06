@@ -25,6 +25,7 @@
   #stage { position: fixed; inset: 0; }
   #stage canvas { display: block; }
   #css3d, #css2d { position: fixed; inset: 0; pointer-events: none; }
+  #css3d { z-index: 12; }
 
   /* film grain, vignette, scanlines */
   .fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
@@ -315,7 +316,7 @@ function tex(url) {
 }
 const SCREEN_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
 const SCREEN_FS = `
-  uniform sampler2D map; uniform vec2 uRep, uOff; uniform float uColor, uScroll, uReady;
+  uniform sampler2D map; uniform vec2 uRep, uOff; uniform float uColor, uScroll, uReady, uDim;
   varying vec2 vUv;
   void main(){
     vec2 uv = vUv * uRep + uOff; uv.y -= uScroll;
@@ -326,6 +327,7 @@ const SCREEN_FS = `
     sep *= scan;
     vec3 col = mix(sep, c, uColor);
     col = mix(vec3(.86,.79,.64), col, uReady);
+    col = mix(col, vec3(.80,.78,.74), uDim * .82);
     gl_FragColor = vec4(col, 1.);
   }`;
 function fitScreen(mat, aspect, crop) {
@@ -371,7 +373,7 @@ function kit(ctx) {
     const imgs = ctx.p.imgs;
     const mat = new THREE.ShaderMaterial({
       uniforms: { map: { value: tex(imgs[0]) }, uRep: { value: new THREE.Vector2(1, 1) }, uOff: { value: new THREE.Vector2() },
-        uColor: { value: 0 }, uScroll: { value: 0 }, uReady: { value: 0 } },
+        uColor: { value: 0 }, uScroll: { value: 0 }, uReady: { value: 0 }, uDim: { value: 0 } },
       vertexShader: SCREEN_VS, fragmentShader: SCREEN_FS,
       polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
     });
@@ -687,9 +689,40 @@ ROWS.forEach(row => row.ids.forEach((id, i) => {
   const el = document.createElement('div'); el.className = 'tag'; el.innerHTML = `<b>${p.no}</b>${p.name}`;
   const label = new CSS2DObject(el); el.style.pointerEvents = 'none'; label.position.set(0, 0, Math.max(box.max.z, rad * 0.7) + 0.45); label.center.set(0.5, 0);
   holder.add(label);
-  items.push({ p, holder, group, ctx, ring, el, label, rad, top: box.max.y, t: 0, hoverT: 0, lift: 0 });
+  items.push({ p, holder, group, ctx, ring, el, label, rad, top: box.max.y, t: 0, hoverT: 0, lift: 0, dim: 0 });
 }));
-const pickList = items.flatMap(it => it.ctx.pick.map(m => (m.userData.item = it, m)));
+/* mystery box: hover to spin a 2-second roulette over every item */
+const MYST = (() => {
+  const holder = new THREE.Group(); holder.position.set(0, 0, 4.6); holder.scale.setScalar(0.8); world.add(holder);
+  const group = new THREE.Group(); holder.add(group);
+  const ctx = { p: { imgs: [] }, group, mats: [], screens: [], pick: [], spin: [], line: makeLineMat() };
+  const k = kit(ctx); k.P.__ctx = ctx;
+  const { P } = k;
+  P(CYL(1.25, 1.4, 0.3, 40), '#6b4a2f', [0, 0.15, 0]);
+  P(CYL(1.0, 1.0, 0.06, 40), '#d9a441', [0, 0.33, 0], [0, 0, 0], { noHull: true });
+  const cube = new THREE.Group(); cube.position.y = 1.75; group.add(cube);
+  P(BOX(1.5, 1.5, 1.5), '#e9b53a', [0, 0, 0], [0, 0, 0], { parent: cube });
+  for (const x of [-0.68, 0.68]) for (const y of [-0.68, 0.68]) for (const z of [-0.77, 0.77])
+    P(SPH(0.06, 8, 6), '#7a4a1a', [x, y, z], [0, 0, 0], { parent: cube, noHull: true, noEdge: true });
+  // "?" glyph on each side
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g2 = cv.getContext('2d');
+  g2.fillStyle = '#4a2f1a'; g2.font = '800 210px "Shippori Mincho B1", Georgia, serif';
+  g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('?', 128, 140);
+  const qTex = new THREE.CanvasTexture(cv);
+  document.fonts?.ready.then(() => { g2.clearRect(0, 0, 256, 256); g2.fillText('?', 128, 140); qTex.needsUpdate = true; });
+  const qMat = new THREE.MeshBasicMaterial({ map: qTex, transparent: true, depthWrite: false });
+  const faces = [[0, 0, 0.752, 0, 0], [0, 0, -0.752, 0, PI], [0.752, 0, 0, 0, PI / 2], [-0.752, 0, 0, 0, -PI / 2], [0, 0.752, 0, -PI / 2, 0]];
+  for (const [x, y, z, rx, ry] of faces) {
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), qMat); q.position.set(x, y, z); q.rotation.set(rx, ry, 0); cube.add(q);
+  }
+  const el = document.createElement('div'); el.className = 'tag myst'; el.innerHTML = '<b>??</b>はてなボックス — ランダムに 1 つ';
+  el.style.pointerEvents = 'none';
+  const label = new CSS2DObject(el); label.position.set(0, 0, 1.75); label.center.set(0.5, 0); holder.add(label);
+  return { mystery: true, holder, group, cube, ctx, el, t: 0 };
+})();
+let roulette = null;
+const pickList = [...items, MYST].flatMap(it => it.ctx.pick.map(m => (m.userData.item = it, m)));
 
 const deckAnim = [];
 /* floor: observation deck */
@@ -849,9 +882,10 @@ renderer.domElement.addEventListener('pointerdown', e => { downAt = [e.clientX, 
 renderer.domElement.addEventListener('pointerup', e => {
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
   mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  const it = pickAt();
+  let it = pickAt();
   if (!it) { setHover(null); touchSelected = null; return; }
   if (e.pointerType === 'touch' && touchSelected !== it) { touchSelected = it; setHover(it); return; }
+  if (it.mystery) { if (!roulette?.done) return; it = roulette.cur; }
   window.open(it.p.url, it.p.url.startsWith('/') ? '_self' : '_blank', 'noopener');
 });
 function pickAt() {
@@ -863,8 +897,18 @@ function setHover(it) {
   if (it === hovered) return;
   if (hovered) hovered.el.classList.remove('on');
   hovered = it;
-  items.forEach(o => o.el.classList.toggle('dim', !!it && o !== it));
   renderer.domElement.style.cursor = it ? 'pointer' : 'grab';
+  items.forEach(o => o.el.classList.remove('on'));
+  if (it && it.mystery) {
+    // every hover starts a fresh 2-second roulette
+    roulette = { t0: clock.elapsedTime, next: 0, cur: null, done: false };
+    it.el.classList.add('on');
+    items.forEach(o => o.el.classList.add('dim'));
+    bubbleEl.classList.remove('show'); bubble.visible = false; clearInterval(bubbleTimer);
+    return;
+  }
+  roulette = null; MYST.el.classList.remove('on');
+  items.forEach(o => o.el.classList.toggle('dim', !!it && o !== it));
   if (it) { it.el.classList.add('on'); bubble.visible = true; fillBubble(it.p); }
   else { bubbleEl.classList.remove('show'); bubble.visible = false; clearInterval(bubbleTimer); }
 }
@@ -895,6 +939,7 @@ fitCamera();
 /* ------------------------------------------------------------------ loop */
 const clock = new THREE.Clock();
 const tmpC = new THREE.Color();
+const GREY = new THREE.Color('#9e9c98');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let intro = 0, lastSwap = 0, frame = 0;
 // hide a label when another object stands between it and the camera
@@ -905,7 +950,7 @@ function occludeLabels() {
     const dir = _lp.clone().sub(camera.position); const dist = dir.length();
     occRay.set(camera.position, dir.normalize()); occRay.far = dist - 0.2;
     const hit = occRay.intersectObjects(pickList, false).find(h => h.object.userData.item !== it);
-    it.el.classList.toggle('hid', !!hit && it !== hovered);
+    it.el.classList.toggle('hid', !!hit && !it.el.classList.contains('on'));
   }
 }
 const camStart = camera.position.clone();
@@ -921,26 +966,49 @@ function tick() {
   if (pointerDirty && intro === 1) { pointerDirty = false; if (!touchSelected) setHover(pickAt()); }
 
   const swap = t - lastSwap > 1.6; if (swap) lastSwap = t;
+  if (roulette && !roulette.done) {
+    const e = t - roulette.t0;
+    if (e >= 2) {
+      roulette.done = true;
+      const c = roulette.cur || items[0];
+      items.forEach(o => o.el.classList.toggle('on', o === c));
+      bubble.visible = true; fillBubble(c.p);
+    } else if (t >= roulette.next) {
+      let n; do { n = items[Math.floor(Math.random() * items.length)]; } while (n === roulette.cur);
+      roulette.cur = n;
+      items.forEach(o => o.el.classList.toggle('on', o === n));
+      roulette.next = t + 0.05 + 0.28 * Math.pow(e / 2, 2.2); // slows down toward the end
+    }
+  }
+  const featured = roulette ? (roulette.done ? roulette.cur : null) : hovered;
+  // mystery box itself
+  MYST.t += ((hovered === MYST ? 1 : 0) - MYST.t) * Math.min(1, dt * 7);
+  for (const { mat, full } of MYST.ctx.mats) { mat.color.copy(PAPER).lerp(full, MYST.t); tmpC.copy(PAPER).multiplyScalar(0.62); mat.emissive.copy(tmpC).lerp(tmpC.set(0, 0, 0), MYST.t); }
+  MYST.cube.position.y = 1.75 + Math.sin(t * 1.6) * 0.12 + MYST.t * 0.2;
+  MYST.cube.rotation.y = t * 0.35 + (roulette && !roulette.done ? (t - roulette.t0) * 6 * (1 - (t - roulette.t0) / 2) : 0);
   for (const it of items) {
-    const goal = it === hovered ? 1 : 0;
+    const goal = it === featured ? 1 : 0;
+    const dimGoalR = roulette ? (it === roulette.cur ? 0 : 1) : 0;
+    it.dim += (dimGoalR - it.dim) * Math.min(1, dt * 22);
     it.t += (goal - it.t) * Math.min(1, dt * 7);
-    const dimGoal = hovered && it !== hovered ? 0.4 : 1;
+    const dimGoal = roulette ? (it === roulette.cur ? 1 : 0.08) : hovered && it !== hovered ? 0.4 : 1;
     it.ctx.line.opacity += (dimGoal - it.ctx.line.opacity) * Math.min(1, dt * 6);
-    if (Math.abs(it.t - goal) > 0.001 || it.t > 0.001) {
+    if (Math.abs(it.t - goal) > 0.001 || it.t > 0.001 || it.dim > 0.001) {
       for (const { mat, full, glass } of it.ctx.mats) {
-        mat.color.copy(PAPER).lerp(full, it.t);
-        tmpC.copy(PAPER).multiplyScalar(0.62); mat.emissive.copy(tmpC).lerp(tmpC.set(0, 0, 0), it.t);
+        mat.color.copy(PAPER).lerp(GREY, it.dim).lerp(full, it.t);
+        tmpC.copy(PAPER).lerp(GREY, it.dim).multiplyScalar(0.62); mat.emissive.copy(tmpC).lerp(tmpC.set(0, 0, 0), it.t);
         if (glass) mat.opacity = 1 - 0.55 * it.t;
       }
-      for (const s of it.ctx.screens) s.mat.uniforms.uColor.value = it.t;
+      for (const s of it.ctx.screens) { s.mat.uniforms.uColor.value = it.t; s.mat.uniforms.uDim.value = it.dim; }
     }
     // lift + bob
-    it.lift += ((goal ? 0.35 + Math.sin(t * 2.4) * 0.06 : 0) - it.lift) * Math.min(1, dt * 6);
+    const liftGoal = goal ? 0.35 + Math.sin(t * 2.4) * 0.06 : (roulette && it === roulette.cur ? 0.18 : 0);
+    it.lift += (liftGoal - it.lift) * Math.min(1, dt * 6);
     it.group.position.y = it.lift;
-    it.ring.material.opacity = 0.75 * it.t;
+    it.ring.material.opacity = 0.75 * Math.max(it.t, roulette && it === roulette.cur ? 1 : 0);
     it.ring.scale.setScalar(1 + 0.04 * Math.sin(t * 3) * it.t);
     // screens on the hovered object scroll / flip
-    if (it === hovered) {
+    if (it === featured) {
       for (const s of it.ctx.screens) {
         const m = s.mat, max = m.userData.maxScroll || 0;
         if (max > 0) m.uniforms.uScroll.value = max * (0.5 - 0.5 * Math.cos(t * 0.5));
@@ -953,11 +1021,11 @@ function tick() {
     } else {
       for (const s of it.ctx.screens) s.mat.uniforms.uScroll.value *= 0.9;
     }
-    if (!reduce) for (const r of it.ctx.spin) r.rotation.y += dt * (it === hovered ? 3.5 : 0.4);
+    if (!reduce) for (const r of it.ctx.spin) r.rotation.y += dt * (it === featured ? 3.5 : 0.4);
   }
   deckAnim.forEach(f => f(t));
   if (++frame % 12 === 0) occludeLabels();
-  if (hovered) placeBubble(hovered);
+  if (featured) placeBubble(featured);
 
   renderer.render(scene, camera);
   css2d.render(scene, camera);
