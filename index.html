@@ -66,6 +66,10 @@
   .listlink a { color: #fff2f7; text-underline-offset: 3px; }
   .lead { margin: 12px 0 0; font-size: 14px; line-height: 1.75; color: var(--ink-soft); }
   .legend span { display: inline-block; min-width: 2.6em; text-align: right; color: #ffc4dc; }
+  .langsw { display: inline-flex; border: 1px solid var(--sky-ink); border-radius: 999px; overflow: hidden; margin-bottom: 12px; pointer-events: auto; }
+  .langsw button { all: unset; cursor: pointer; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; padding: 3px 11px; color: var(--sky-ink); }
+  .langsw button[aria-pressed="true"] { background: var(--sky-ink); color: var(--ink); }
+  .langsw button:focus-visible { outline: 2px solid #ffc4dc; outline-offset: -2px; }
   .legend .rule { display: block; border-top: 1px solid var(--sky-ink); margin: 6px 0 4px auto; width: 210px; }
   .note { margin-top: 8px; color: #fbe1ec; }
   .note i { font-style: normal; display: inline-block; border: 1px dashed #ffc4dc; color: #ffc4dc; padding: 0 5px; margin-right: 4px; }
@@ -133,7 +137,7 @@
   #boot .bell { transform-box: fill-box; transform-origin: 50% 100%; animation: jpulse 1.7s ease-in-out infinite; }
   @keyframes jdrift { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(6px, -18px) rotate(3deg); } }
   @keyframes jpulse { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(.93, 1.08); } 70% { transform: scale(1.05, .94); } }
-  #bootText { width: min(528px, 90vw); height: auto; image-rendering: pixelated; }
+  #bootText { width: min(528px, 92vw); height: auto; image-rendering: pixelated; }
   #boot .pct { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: rgba(255,226,240,.7); }
 
   /* accessible index (also no-JS fallback) */
@@ -145,7 +149,9 @@
     .hud.tl { top: 18px; left: 18px; right: 18px; }
     h1 { font-size: 30px; } h1 small { font-size: 15px; }
     .lead { font-size: 12.5px; }
-    .hud.tr { display: none; }
+    .hud.tr { top: 16px; right: 16px; }
+    .hud.tr .counts, .hud.tr .rule { display: none; }
+    .hud.tl { top: 52px; }
     .hud.bl, .hud.br { left: 18px; right: 18px; bottom: 14px; }
     .hud.br { display: none; }
     .bubble { width: 280px; }
@@ -164,7 +170,17 @@
 </script>
 </head>
 <body>
-<div id="boot" role="status" aria-label="別惑星へ移動中">
+<script>
+/* language: ?lang= > saved choice > browser language */
+window.__lang = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'ja' || q === 'en') return q;
+  try { const s = localStorage.getItem('akifumi-lang'); if (s === 'ja' || s === 'en') return s; } catch (e) {}
+  return (navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+})();
+document.documentElement.lang = window.__lang;
+</script>
+<div id="boot" role="status" aria-label="別惑星へ移動中 / Traveling to another planet">
   <div class="stack">
     <div class="jelly" aria-hidden="true">
       <svg viewBox="0 0 120 190">
@@ -208,15 +224,27 @@
   // dot-matrix text shader
   const cv = document.getElementById('bootText');
   const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true });
-  const COLS = 176, ROWS = 24; // logical pixel grid of the sign
+  const ROWS = 24; let COLS = 176; // logical pixel grid of the sign
+  const BASE = window.__lang === 'en' ? 'Traveling to another planet' : '別惑星へ移動中';
+  const FONT = '18px "DotGothic16", "Hiragino Kaku Gothic ProN", monospace';
   const src = document.createElement('canvas'); src.width = COLS; src.height = ROWS;
   const c2 = src.getContext('2d', { willReadFrequently: true });
+  let gridLoc = null;
+  function layout() {
+    c2.font = FONT;
+    COLS = Math.max(120, Math.ceil(c2.measureText(BASE + '...').width) + 12);
+    src.width = COLS; src.height = ROWS;
+    const pr = Math.min(2, devicePixelRatio);
+    cv.width = COLS * 3 * pr; cv.height = ROWS * 3 * pr;
+    cv.style.width = `min(${COLS * 3}px, 92vw)`;
+    if (gl && gridLoc) { gl.uniform2f(gridLoc, COLS, ROWS); gl.viewport(0, 0, cv.width, cv.height); }
+  }
   let dots = 0;
   function drawText() {
     c2.clearRect(0, 0, COLS, ROWS);
     c2.fillStyle = '#fff'; c2.textBaseline = 'middle';
-    c2.font = '18px "DotGothic16", "Hiragino Kaku Gothic ProN", monospace';
-    const base = '別惑星へ移動中', full = base + '...';
+    c2.font = FONT;
+    const base = BASE, full = base + '...';
     const x0 = Math.round((COLS - c2.measureText(full).width) / 2);
     c2.fillText(base + '.'.repeat(dots), x0, ROWS / 2 + 1);
     // hard threshold so every logical pixel is either on or off
@@ -225,6 +253,7 @@
     c2.putImageData(im, 0, 0);
     if (gl) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
   }
+  layout();
   if (!gl) { // fallback: scaled pixel canvas
     const ctx = cv.getContext('2d');
     setInterval(() => { dots = (dots + 1) % 4; drawText(); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(src, 0, 0, cv.width, cv.height); }, 420);
@@ -252,13 +281,13 @@
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-  gl.uniform2f(gl.getUniformLocation(prog, 'grid'), COLS, ROWS);
+  gridLoc = gl.getUniformLocation(prog, 'grid');
   const uTime = gl.getUniformLocation(prog, 'time');
-  cv.width = COLS * 3 * Math.min(2, devicePixelRatio); cv.height = ROWS * 3 * Math.min(2, devicePixelRatio);
-  gl.viewport(0, 0, cv.width, cv.height);
+  layout();
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   drawText();
-  (document.fonts ? document.fonts.load('18px "DotGothic16"') : Promise.resolve()).then(drawText, drawText);
+  const relay = () => { layout(); drawText(); };
+  (document.fonts ? document.fonts.load('18px "DotGothic16"') : Promise.resolve()).then(relay, relay);
   const tick = setInterval(() => { dots = (dots + 1) % 4; drawText(); }, 420);
   const t0 = performance.now();
   (function frame() {
@@ -277,18 +306,19 @@
 
 <header class="hud tl">
   <p class="kicker">FIELD CATALOGUE — No. 2026.12</p>
-  <h1>akifumi<small>作ってきたものの保管庫</small></h1>
-  <p class="lead">個人で企画・開発・運営してきたアプリとサイトを、ひとつずつ物体にしました。カーソルを合わせると、その道具が色を取り戻して中身を見せます。</p>
-  <p class="listlink"><a href="/ja/">一覧ページで見る →</a></p>
+  <h1>akifumi<small data-i18n="tagline">作ってきたものの保管庫</small></h1>
+  <p class="lead" data-i18n="lead">個人で企画・開発・運営してきたアプリとサイトを、ひとつずつ物体にしました。カーソルを合わせると、その道具が色を取り戻して中身を見せます。</p>
+  <p class="listlink"><a id="listlink" href="/ja/" data-i18n="listlink">一覧ページで見る →</a></p>
 </header>
 <div class="hud tr legend">
-  iOS APPS<span>07</span><br>
+  <div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></div>
+  <div class="counts">iOS APPS<span>07</span><br>
   CHROME EXT.<span>02</span><br>
-  WEB TOOLS<span>12</span>
+  WEB TOOLS<span>12</span></div>
   <i class="rule"></i>
 </div>
-<div class="hud bl">DRAG ─ 視点を回す　WHEEL ─ 寄る / 引く　CLICK ─ 開く</div>
-<div class="hud br">LIST VIEW — <a href="/ja/" hreflang="ja">一覧で見る</a> · <a href="/list/" hreflang="en">English list</a></div>
+<div class="hud bl" data-i18n="hint">DRAG ─ 視点を回す　WHEEL ─ 寄る / 引く　CLICK ─ 開く</div>
+<div class="hud br">LIST VIEW — <a href="/ja/" hreflang="ja">日本語</a> · <a href="/list/" hreflang="en">English</a></div>
 
 <nav id="index" aria-label="プロジェクト一覧"></nav>
 
@@ -375,6 +405,43 @@ const PROJECTS = [
     desc: '海外 ATM 出金の手数料・為替・DCC を含めた総コストを、引き出す前に試算します。',
     url: 'https://travel-atm-cost.jso.app/ja/', imgs: site('travel-atm') },
 ];
+const EN = {
+  'sayscan': { name: 'SayScan', sub: 'Translate & Pronounce', desc: 'Point your camera at menus and signs abroad to translate the text and check pronunciation on the spot.', url: 'https://sayscan.mjo.app/' },
+  'nomadcalc': { name: 'NomadCalc', sub: 'Currency converter for travel', desc: 'Location-aware currency converter for travelers. Check local rates before you pay, including offline use.', url: 'https://nomad-calc.mjo.app/' },
+  'mossu': { name: 'Kokekoke (Mossu)', sub: 'Meditation timer & moss garden', desc: 'A short meditation after work to switch back to your own time. Moss creatures grow as your sessions add up.', url: 'https://mossu.jso.app/' },
+  'bookleaf': { name: 'Book Leaf', sub: 'OCR book notes', desc: 'Photograph printed book pages, extract text with OCR, and organize searchable reading notes by book.', url: 'https://bookleaf.mjo.app/' },
+  'onvault': { name: 'OnVault', sub: 'Offline OCR & search', desc: 'Private, fully offline OCR for sensitive documents. Scan, store, and search without the cloud.', url: 'https://onvault.mjo.app/en' },
+  'kasane': { name: 'KASANE', sub: 'Habit multi timer', desc: 'Stack multiple timers and daily cards so habits can run at your own pace, without a rigid schedule.', url: 'https://kasane-lp.akifumi.workers.dev/' },
+  'houji-app': { name: 'Houji', sub: 'Memorial service manager', desc: 'Track death anniversaries, memorial calendars, and reminders for Japanese Buddhist memorial services. (Japanese)', url: 'https://houji.mjo.app/' },
+  'tab-parking': { name: 'MOSSU Tab Parking', sub: 'Chrome extension · tabs', desc: 'Park open tabs into saved sets, search them later, and restore what you need. Local-first storage.', url: '/mossu-tab-parking/' },
+  'nomadcalc-chrome': { name: 'NomadCalc for Chrome', sub: 'Chrome extension · prices', desc: 'Estimate the true cost of a selected price, including fees, tax, shipping, and card charges, via right-click.', url: 'https://chromewebstore.google.com/detail/jamchabjmbgbopjliapdfmfbalnipldp' },
+  'seidoku': { name: 'Seidoku', sub: 'Aozora Bunko reader', desc: 'An offline reading app for Aozora Bunko, Japan’s public-domain library. No accounts, ads, or feeds. (Japanese)', url: 'https://seidoku.jso.app/' },
+  'json-bay': { name: 'JSON Bay', sub: 'JSON toolkit', desc: 'Format, validate, and convert from CSV / YAML / XLSX. Everything you need for working with JSON.', url: 'https://jso.app/' },
+  'gazohub': { name: 'GAZO Hub', sub: 'Image editing tools', desc: 'Compress, convert, crop, and remove backgrounds, entirely in your browser.', url: 'https://mjo.app/' },
+  'doga': { name: 'DOGA Hub', sub: 'Video toolkit', desc: 'Convert, cut, and compress video right in your browser. Files never leave your device.', url: 'https://doga.jso.app/' },
+  'vibe-mix': { name: 'VIBE MIX LAB', sub: 'Auto DJ suite', desc: 'Mix your tracks or AI-generated music into browser DJ mixes with BPM sync and crossfades.', url: 'https://vibe-mix.jso.app/' },
+  'lofi-window': { name: 'LOFI WINDOW', sub: 'Live city cameras', desc: 'Pair live city cameras with lofi sound for focus, study, or winding down.', url: 'https://lofi-window.jso.app/' },
+  'hanrei': { name: 'Hanrei Hiroba', sub: 'Case-law database', desc: 'Grasp Japanese court rulings in three minutes: key issues, turning points, and takeaways. (Japanese)', url: 'https://hanrei-hiroba.com/' },
+  'houji-tool': { name: 'Houji Toolbox', sub: 'Memorial service planner', desc: 'Enter a death date to calculate memorial milestones, then export invitations and schedules as PDF / ICS / CSV. (Japanese)', url: 'https://houji-tool.mjo.app/' },
+  'kuratabi': { name: 'Kura Tabi', sub: 'Sake brewery travel', desc: 'Discover and book sake brewery experiences across Japan. (Japanese)', url: 'https://osake.work/' },
+  'ohaka': { name: 'Ohaka Compass', sub: 'Grave care & cost guide', desc: 'Use a photo or a few questions to sort out tombstone stains, cleaning options, and rough costs. (Japanese)', url: 'https://ohaka.jso.app/' },
+  'mind-loop': { name: 'Mind Loop Reset', sub: 'Breathing & grounding', desc: '1–3 minute tools for breathing, grounding, racing thoughts, and work shutdown. No signup, nothing saved.', url: 'https://mind.hhj.app/en/' },
+  'travel-atm': { name: 'Travel ATM Cost', sub: 'ATM fee & FX calculator', desc: 'Compare overseas ATM withdrawal totals, including operator fees, FX spreads, and DCC, before you withdraw.', url: 'https://travel-atm-cost.jso.app/en/' },
+};
+PROJECTS.forEach(p => { p.ja = { name: p.name, sub: p.sub, desc: p.desc, url: p.url }; p.en = EN[p.id]; });
+const UI = {
+  ja: { title: 'akifumi — 作ってきたものの保管庫', tagline: '作ってきたものの保管庫',
+    lead: '個人で企画・開発・運営してきたアプリとサイトを、ひとつずつ物体にしました。カーソルを合わせると、その道具が色を取り戻して中身を見せます。',
+    listlink: '一覧ページで見る →', list: '/ja/', hint: 'DRAG ─ 視点を回す　WHEEL ─ 寄る / 引く　CLICK ─ 開く',
+    myst: 'はてなボックス — ランダムに 1 つ', open: { app: '公式サイトを開く', ext: '詳しく見る', web: 'サイトを開く' },
+    altApp: n => `${n} の App Store スクリーンショット`, altSite: n => `${n} の画面` },
+  en: { title: 'akifumi — An archive of things I made', tagline: 'An archive of things I made',
+    lead: 'Apps and sites I plan, build, and run on my own, each turned into an object. Hover one and it regains its color and shows what is inside.',
+    listlink: 'View as a list →', list: '/list/', hint: 'DRAG ─ rotate　WHEEL ─ zoom　CLICK ─ open',
+    myst: 'Mystery box — picks one at random', open: { app: 'Official site', ext: 'Learn more', web: 'Open site' },
+    altApp: n => `${n} App Store screenshot`, altSite: n => `${n} screenshot` },
+};
+let LANG = window.__lang || 'ja';
 const KIND_LABEL = { app: 'iOS APP', ext: 'CHROME EXT.', web: 'WEB TOOL' };
 
 /* ------------------------------------------------------------------ renderers */
@@ -900,7 +967,7 @@ const MYST = (() => {
   for (const [x, y, z, rx, ry] of faces) {
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), qMat); q.position.set(x, y, z); q.rotation.set(rx, ry, 0); cube.add(q);
   }
-  const el = document.createElement('div'); el.className = 'tag myst'; el.innerHTML = '<b>??</b>はてなボックス — ランダムに 1 つ';
+  const el = document.createElement('div'); el.className = 'tag myst'; el.innerHTML = '<b>??</b>' + UI[LANG].myst;
   el.style.pointerEvents = 'none';
   const label = new CSS2DObject(el); label.position.set(0, 0, 1.75); label.center.set(0.5, 0); holder.add(label);
   return { mystery: true, holder, group, cube, ctx, el, t: 0 };
@@ -1103,17 +1170,17 @@ function fillBubble(p) {
   const host = p.url.startsWith('/') ? 'a-kifumi.github.io' + p.url : new URL(p.url).host;
   let view;
   if (p.kind === 'app') {
-    view = `<div class="bb-view app"><div class="bb-track">${p.imgs.map(s => `<img src="${s}" alt="${p.name} の App Store スクリーンショット">`).join('')}</div></div>`;
+    view = `<div class="bb-view app"><div class="bb-track">${p.imgs.map(s => `<img src="${s}" alt="${UI[LANG].altApp(p.name)}">`).join('')}</div></div>`;
   } else if (p.imgs.length > 1) {
-    view = `<div class="bb-view site"><div class="bar"><i></i><i></i><i></i><span>${host}</span></div><div class="win fade">${p.imgs.map((s, i) => `<img class="${i ? '' : 'on'}" src="${s}" alt="${p.name} の画面">`).join('')}</div></div>`;
+    view = `<div class="bb-view site"><div class="bar"><i></i><i></i><i></i><span>${host}</span></div><div class="win fade">${p.imgs.map((s, i) => `<img class="${i ? '' : 'on'}" src="${s}" alt="${UI[LANG].altSite(p.name)}">`).join('')}</div></div>`;
   } else {
-    view = `<div class="bb-view site"><div class="bar"><i></i><i></i><i></i><span>${host}</span></div><div class="win"><img src="${p.imgs[0]}" alt="${p.name} のトップページ"></div></div>`;
+    view = `<div class="bb-view site"><div class="bar"><i></i><i></i><i></i><span>${host}</span></div><div class="win"><img src="${p.imgs[0]}" alt="${UI[LANG].altSite(p.name)}"></div></div>`;
   }
   bubbleEl.querySelector('.bb-body').innerHTML = `
     <div class="bb-head"><span>${KIND_LABEL[p.kind]}</span><span>No.${p.no}</span></div>
     <h3>${p.name}</h3><p class="bb-sub">${p.sub}</p>${view}
     <p class="bb-desc">${p.desc}</p>
-    <div class="bb-foot"><span>${host}</span><a class="bb-open" href="${p.url}"${p.url.startsWith('/') ? '' : ' target="_blank" rel="noopener"'}>${p.kind === 'app' ? '公式サイトを開く' : p.kind === 'ext' ? '詳しく見る' : 'サイトを開く'} ↗</a></div>`;
+    <div class="bb-foot"><span>${host}</span><a class="bb-open" href="${p.url}"${p.url.startsWith('/') ? '' : ' target="_blank" rel="noopener"'}>${UI[LANG].open[p.kind]} ↗</a></div>`;
   bubbleEl.dataset.url = p.url;
   clearInterval(bubbleTimer);
   const track = bubbleEl.querySelector('.bb-track');
@@ -1212,12 +1279,37 @@ function setHover(it) {
 
 // accessible index: focus = hover
 const nav = document.getElementById('index');
-numbered.forEach(p => {
-  const a = document.createElement('a'); a.href = p.url; a.textContent = `${p.no} ${p.name} — ${p.sub}`;
-  if (!p.url.startsWith('/')) { a.target = '_blank'; a.rel = 'noopener'; }
-  a.addEventListener('focus', () => setHover(items.find(i => i.p === p)));
-  nav.appendChild(a);
-});
+function buildNav() {
+  nav.textContent = '';
+  numbered.forEach(p => {
+    const a = document.createElement('a'); a.href = p.url; a.textContent = `${p.no} ${p.name} — ${p.sub}`;
+    if (!p.url.startsWith('/')) { a.target = '_blank'; a.rel = 'noopener'; }
+    a.addEventListener('focus', () => setHover(items.find(i => i.p === p)));
+    nav.appendChild(a);
+  });
+}
+// switch every visible string between Japanese and English
+function applyLang(l) {
+  LANG = l; window.__lang = l;
+  try { localStorage.setItem('akifumi-lang', l); } catch (e) {}
+  document.documentElement.lang = l;
+  const u = UI[l];
+  document.title = u.title;
+  document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = u[e.dataset.i18n]; });
+  document.getElementById('listlink').href = u.list;
+  document.querySelectorAll('.langsw button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  PROJECTS.forEach(p => Object.assign(p, p[l]));
+  items.forEach(it => { it.el.innerHTML = `<b>${it.p.no}</b>${it.p.name}`; });
+  MYST.el.innerHTML = '<b>??</b>' + u.myst;
+  buildNav();
+  const url = new URL(location.href);
+  if (l === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  const cur = roulette ? (roulette.done ? roulette.cur : null) : hovered;
+  if (cur && cur.p) fillBubble(cur.p);
+}
+document.querySelectorAll('.langsw button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+applyLang(LANG);
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
