@@ -269,7 +269,7 @@ rt.depthTexture = new THREE.DepthTexture(1, 1);
 const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const dofMat = new THREE.ShaderMaterial({
   uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, cameraNear: { value: 0.1 }, cameraFar: { value: 400 },
-    uFocus: { value: 24 }, uRange: { value: 26 }, uMaxBlur: { value: 10 }, uRes: { value: new THREE.Vector2(1, 1) } },
+    uFocus: { value: 36 }, uRange: { value: 60 }, uMaxBlur: { value: 6 }, uRes: { value: new THREE.Vector2(1, 1) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
   fragmentShader: `#include <packing>
     uniform sampler2D tColor, tDepth; uniform float cameraNear, cameraFar, uFocus, uRange, uMaxBlur; uniform vec2 uRes; varying vec2 vUv;
@@ -304,7 +304,7 @@ function sizeTargets() {
   const pr = renderer.getPixelRatio(), w = Math.floor(innerWidth * pr), h = Math.floor(innerHeight * pr);
   rt.setSize(w, h); rt.depthTexture.image.width = w; rt.depthTexture.image.height = h;
   dofMat.uniforms.uRes.value.set(w, h);
-  dofMat.uniforms.uMaxBlur.value = 9 * pr;
+  dofMat.uniforms.uMaxBlur.value = 5 * pr;
 }
 sizeTargets();
 
@@ -1189,12 +1189,10 @@ function tick() {
   if (featured) placeBubble(featured);
 
   // focus: front rows by default, racks to the featured object
-  const fGoal = featured ? camera.position.distanceTo(featured.holder.position) - 1 : camera.position.distanceTo(TARGET) - 5.5;
+  // keep every item sharp: focus plane sits just behind the farthest item, only the scenery beyond it blurs
+  let fGoal = 0; for (const it of items) fGoal = Math.max(fGoal, camera.position.distanceTo(it.holder.position));
+  fGoal += 3;
   dofMat.uniforms.uFocus.value += (fGoal - dofMat.uniforms.uFocus.value) * Math.min(1, dt * 3);
-  if (frame % 3 === 0) for (const it of items) {
-    const b = THREE.MathUtils.clamp((camera.position.distanceTo(it.holder.position) - dofMat.uniforms.uFocus.value) / dofMat.uniforms.uRange.value, 0, 1) * 3;
-    it.el.style.filter = b > 0.3 && !it.el.classList.contains('on') ? `blur(${b.toFixed(1)}px)` : '';
-  }
   renderer.setRenderTarget(rt);
   renderer.render(scene, camera);
   renderer.setRenderTarget(null);
