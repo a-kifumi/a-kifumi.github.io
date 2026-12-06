@@ -19,7 +19,7 @@
 <meta name="description" content="akifumi が個人で作ってきた iOS アプリ、Chrome 拡張、Web ツールを、レトロ SF の 3D 空間に物体として並べたポートフォリオのプレビュー。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Shippori+Mincho+B1:wght@500;700;800&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f3c2d2;
@@ -117,15 +117,24 @@
   .bb-view.site .win.fade img.on { opacity: 1; }
   @keyframes scrollsite { 0%, 12% { transform: translateY(0); } 88%, 100% { transform: translateY(var(--dist, 0px)); } }
   .bb-desc { margin: 10px 0 8px; font-size: 13.5px; line-height: 1.65; }
+  .bubble.show { pointer-events: auto; cursor: pointer; }
+  .bb-open { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--paper-2); background: var(--rust); border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; text-decoration: none; letter-spacing: .04em; }
+  .bb-open:hover { background: var(--ink); }
   .bb-foot { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); border-top: 1px dashed var(--ink-soft); padding-top: 7px; }
   .bb-foot .guess { border: 1px dashed var(--rust); color: var(--rust); padding: 0 5px; }
 
   /* boot screen */
   #boot { position: fixed; inset: 0; z-index: 30; background: linear-gradient(#6a3d76, #f3b3c9); display: grid; place-items: center; transition: opacity .9s .2s; }
   #boot.gone { opacity: 0; pointer-events: none; }
-  #boot .dia { width: 150px; height: 150px; border: 2px solid #ffe3ee; transform: rotate(45deg); display: grid; place-items: center; outline: 1px solid rgba(255,196,220,.4); outline-offset: 7px; animation: spin 6s linear infinite; }
-  #boot .dia div { transform: rotate(-45deg); font-family: var(--mono); color: #ffe3ee; font-size: 12px; letter-spacing: .14em; text-align: center; }
-  @keyframes spin { to { transform: rotate(405deg); } }
+  #boot { flex-direction: column; gap: 18px; background: radial-gradient(ellipse at 50% 35%, #a86aa6 0%, #5a3268 55%, #3a2145 100%); }
+  #boot .stack { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  #boot .jelly { width: 150px; animation: jdrift 4.2s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,170,220,.55)); }
+  #boot .jelly svg { display: block; width: 100%; height: auto; overflow: visible; }
+  #boot .bell { transform-box: fill-box; transform-origin: 50% 100%; animation: jpulse 1.7s ease-in-out infinite; }
+  @keyframes jdrift { 0%, 100% { transform: translate(0, 0) rotate(-3deg); } 50% { transform: translate(6px, -18px) rotate(3deg); } }
+  @keyframes jpulse { 0%, 100% { transform: scale(1, 1); } 45% { transform: scale(.93, 1.08); } 70% { transform: scale(1.05, .94); } }
+  #bootText { width: min(528px, 90vw); height: auto; image-rendering: pixelated; }
+  #boot .pct { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: rgba(255,226,240,.7); }
 
   /* accessible index (also no-JS fallback) */
   #index { position: fixed; left: -9999px; top: 0; }
@@ -143,7 +152,7 @@
     .bb-view.app { height: 240px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .fx.grain, #boot .dia, .bb-view.site .win img { animation: none; }
+    .fx.grain, #boot .jelly, #boot .bell, .bb-view.site .win img { animation: none; }
     .bb-track { transition: none; }
   }
 </style>
@@ -155,7 +164,112 @@
 </script>
 </head>
 <body>
-<div id="boot"><div class="dia"><div>ARCHIVE<br>BOOTING<br><span id="pct">00</span></div></div></div>
+<div id="boot" role="status" aria-label="別惑星へ移動中">
+  <div class="stack">
+    <div class="jelly" aria-hidden="true">
+      <svg viewBox="0 0 120 190">
+        <defs>
+          <radialGradient id="jbell" cx="50%" cy="85%" r="75%">
+            <stop offset="0" stop-color="#f7a8dc" stop-opacity=".25"/>
+            <stop offset=".7" stop-color="#ef8fd2" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#fff4fb" stop-opacity=".95"/>
+          </radialGradient>
+        </defs>
+        <g id="jtent" fill="none" stroke-linecap="round"></g>
+        <g class="bell">
+          <path d="M12 64 C10 18, 110 18, 108 64 C100 59, 92 67, 84 62 C76 67, 68 60, 60 65 C52 60, 44 67, 36 62 C28 67, 20 59, 12 64 Z" fill="url(#jbell)" stroke="#fff4fb" stroke-width="1.6"/>
+          <path d="M32 58 C34 32, 86 32, 88 58" fill="none" stroke="#ffe6f6" stroke-opacity=".6" stroke-width="1.2"/>
+        </g>
+      </svg>
+    </div>
+    <canvas id="bootText" width="528" height="72"></canvas>
+    <div class="pct"><span id="pct">00</span>%</div>
+  </div>
+</div>
+<script>
+/* loading screen: one jellyfish + "別惑星へ移動中..." drawn by a dot-matrix (pixel) shader */
+(function () {
+  // tentacles that sway (SVG SMIL)
+  const g = document.getElementById('jtent'), NS = 'http://www.w3.org/2000/svg';
+  const tent = (x, len, w, op, dur, k) => {
+    const p = document.createElementNS(NS, 'path');
+    const a = `M${x} 62 Q${x - 6} ${62 + len * .35} ${x + 2} ${62 + len * .65} T${x - 3} ${62 + len}`;
+    const b = `M${x} 62 Q${x + 7} ${62 + len * .35} ${x - 4} ${62 + len * .65} T${x + 5} ${62 + len}`;
+    p.setAttribute('d', a); p.setAttribute('stroke', k ? '#f39ad6' : '#fff0fa');
+    p.setAttribute('stroke-width', w); p.setAttribute('stroke-opacity', op);
+    const an = document.createElementNS(NS, 'animate');
+    an.setAttribute('attributeName', 'd'); an.setAttribute('dur', dur + 's'); an.setAttribute('repeatCount', 'indefinite');
+    an.setAttribute('values', `${a};${b};${a}`); an.setAttribute('calcMode', 'spline'); an.setAttribute('keySplines', '.45 0 .55 1;.45 0 .55 1');
+    p.appendChild(an); g.appendChild(p);
+  };
+  [18, 30, 42, 54, 66, 78, 90, 102].forEach((x, i) => tent(x, 92 + (i % 3) * 22, 1.1, .75, 2.2 + (i % 4) * .35, false));
+  [48, 58, 68].forEach((x, i) => tent(x, 60 + i * 8, 5, .5, 2.8 + i * .3, true));
+
+  // dot-matrix text shader
+  const cv = document.getElementById('bootText');
+  const gl = cv.getContext('webgl', { premultipliedAlpha: false, alpha: true });
+  const COLS = 176, ROWS = 24; // logical pixel grid of the sign
+  const src = document.createElement('canvas'); src.width = COLS; src.height = ROWS;
+  const c2 = src.getContext('2d', { willReadFrequently: true });
+  let dots = 0;
+  function drawText() {
+    c2.clearRect(0, 0, COLS, ROWS);
+    c2.fillStyle = '#fff'; c2.textBaseline = 'middle';
+    c2.font = '18px "DotGothic16", "Hiragino Kaku Gothic ProN", monospace';
+    const base = '別惑星へ移動中', full = base + '...';
+    const x0 = Math.round((COLS - c2.measureText(full).width) / 2);
+    c2.fillText(base + '.'.repeat(dots), x0, ROWS / 2 + 1);
+    // hard threshold so every logical pixel is either on or off
+    const im = c2.getImageData(0, 0, COLS, ROWS), d = im.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;
+    c2.putImageData(im, 0, 0);
+    if (gl) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
+  }
+  if (!gl) { // fallback: scaled pixel canvas
+    const ctx = cv.getContext('2d');
+    setInterval(() => { dots = (dots + 1) % 4; drawText(); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(src, 0, 0, cv.width, cv.height); }, 420);
+    return;
+  }
+  const sh = (t, code) => { const o = gl.createShader(t); gl.shaderSource(o, code); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 uv; void main(){ uv = p * .5 + .5; uv.y = 1. - uv.y; gl_Position = vec4(p, 0., 1.); }'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision mediump float;
+    uniform sampler2D t; uniform vec2 grid; uniform float time; varying vec2 uv;
+    void main(){
+      vec2 cell = floor(uv * grid); vec2 f = fract(uv * grid) - .5;
+      float on = texture2D(t, (cell + .5) / grid).a;
+      float dotMask = smoothstep(.46, .3, length(f));
+      float wave = .5 + .5 * sin(time * 3. - cell.x * .18 + cell.y * .3);
+      vec3 lit = mix(vec3(1., .62, .86), vec3(1., .97, .99), wave);
+      float flick = .92 + .08 * sin(time * 40. + cell.y * 9.);
+      vec3 col = mix(vec3(1., .75, .9) * .22, lit * flick, on);
+      float a = dotMask * mix(.16, 1., on);
+      gl_FragColor = vec4(col, a);
+    }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  gl.uniform2f(gl.getUniformLocation(prog, 'grid'), COLS, ROWS);
+  const uTime = gl.getUniformLocation(prog, 'time');
+  cv.width = COLS * 3 * Math.min(2, devicePixelRatio); cv.height = ROWS * 3 * Math.min(2, devicePixelRatio);
+  gl.viewport(0, 0, cv.width, cv.height);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  drawText();
+  (document.fonts ? document.fonts.load('18px "DotGothic16"') : Promise.resolve()).then(drawText, drawText);
+  const tick = setInterval(() => { dots = (dots + 1) % 4; drawText(); }, 420);
+  const t0 = performance.now();
+  (function frame() {
+    if (document.getElementById('boot').classList.contains('gone')) { setTimeout(() => clearInterval(tick), 1200); return; }
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uTime, (performance.now() - t0) / 1000);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>
 <div id="stage"></div>
 <div id="css2d"></div>
 <div id="css3d"></div>
@@ -974,7 +1088,15 @@ const bubbleEl = document.createElement('div');
 bubbleEl.className = 'bubble right';
 bubbleEl.innerHTML = '<div class="bb-inner"><div class="bb-tail"></div><div class="bb-body"></div></div>';
 const bubble = new CSS3DObject(bubbleEl);
-bubbleEl.style.pointerEvents = 'none'; bubble.visible = false;
+bubbleEl.style.pointerEvents = ''; bubble.visible = false;
+// keep the bubble open while the pointer is on it, so its link can be clicked
+let overBubble = false, closeTimer = null;
+bubbleEl.addEventListener('pointerenter', () => { overBubble = true; clearTimeout(closeTimer); closeTimer = null; });
+bubbleEl.addEventListener('pointerleave', () => { overBubble = false; pointerDirty = true; });
+bubbleEl.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const u = bubbleEl.dataset.url; if (u) window.open(u, u.startsWith('/') ? '_self' : '_blank', 'noopener');
+});
 scene.add(bubble);
 let bubbleTimer = null;
 function fillBubble(p) {
@@ -991,7 +1113,8 @@ function fillBubble(p) {
     <div class="bb-head"><span>${KIND_LABEL[p.kind]}</span><span>No.${p.no}</span></div>
     <h3>${p.name}</h3><p class="bb-sub">${p.sub}</p>${view}
     <p class="bb-desc">${p.desc}</p>
-    <div class="bb-foot"><span>CLICK → ${host} ↗</span></div>`;
+    <div class="bb-foot"><span>${host}</span><a class="bb-open" href="${p.url}"${p.url.startsWith('/') ? '' : ' target="_blank" rel="noopener"'}>${p.kind === 'app' ? '公式サイトを開く' : p.kind === 'ext' ? '詳しく見る' : 'サイトを開く'} ↗</a></div>`;
+  bubbleEl.dataset.url = p.url;
   clearInterval(bubbleTimer);
   const track = bubbleEl.querySelector('.bb-track');
   if (track) {
@@ -1137,7 +1260,14 @@ function tick() {
     if (intro === 1) controls.enabled = true;
   } else controls.update();
 
-  if (pointerDirty && intro === 1) { pointerDirty = false; if (!touchSelected) setHover(pickAt()); }
+  if (pointerDirty && intro === 1 && !overBubble) {
+    pointerDirty = false;
+    if (!touchSelected) {
+      const it = pickAt();
+      if (it) { clearTimeout(closeTimer); closeTimer = null; setHover(it); }
+      else if (hovered && !closeTimer) closeTimer = setTimeout(() => { closeTimer = null; if (!overBubble) setHover(pickAt()); }, 700);
+    }
+  }
 
   const swap = t - lastSwap > 1.6; if (swap) lastSwap = t;
   if (roulette && !roulette.done) {
@@ -1199,7 +1329,7 @@ function tick() {
   }
   deckAnim.forEach(f => f(t));
   if (++frame % 12 === 0) occludeLabels();
-  if (featured) placeBubble(featured);
+  if (featured && !overBubble) placeBubble(featured);
 
   // focus: front rows by default, racks to the featured object
   // keep every item sharp: focus plane sits just behind the farthest item, only the scenery beyond it blurs
@@ -1222,7 +1352,7 @@ const started = performance.now();
 (function waitBoot() {
   const done = all.filter(t => t.userData.ready).length / all.length;
   pct.textContent = String(Math.round(done * 99)).padStart(2, '0');
-  if (done >= 0.9 || performance.now() - started > 3500) {
+  if ((done >= 0.9 && performance.now() - started > 1600) || performance.now() - started > 4000) {
     document.getElementById('boot').classList.add('gone');
     clock.start(); requestAnimationFrame(tick);
   } else setTimeout(waitBoot, 80);
