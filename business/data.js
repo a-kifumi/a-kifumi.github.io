@@ -1,6 +1,7 @@
 (function (g) {
 // Business catalog data (classic script: works from file:// and GitHub Pages).
 // - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11).
+//   Mind Loop Reset is intentionally left out of this page (owner's request).
 // - currentFeaturesJa = what the published product does today.
 // - businessApplicationsJa = proposals only (not deployments). Never add metrics,
 //   customer names or testimonials without evidence.
@@ -174,15 +175,6 @@ const projects = [
     links: [{ label: '公式サイト', href: 'https://travel-atm-cost.jso.app/ja/' }],
   },
   {
-    id: 'mind-loop', title: 'Mind Loop Reset', kind: 'Webツール', thumb: 'mind-loop', status: 'published',
-    headlineJa: '1〜3分で、気持ちを切り替える。',
-    summaryJa: '呼吸・思考整理・仕事終了の切替',
-    currentFeaturesJa: ['呼吸法・グラウンディング・思考整理を1〜3分で', '仕事終了時の切り替えリセット', '登録不要で、入力内容は保存しない'],
-    businessApplicationsJa: ['従業員が短時間で休息・切り替えを行うツール', '社内のウェルビーイング施策のデジタル化'],
-    screenshots: site('mind-loop', 'Mind Loop Reset', 640, 1571),
-    links: [{ label: '公式サイト', href: 'https://mind.hhj.app/ja/' }],
-  },
-  {
     id: 'mossu', title: 'こけこけ', kind: 'iOSアプリ', thumb: 'mossu', status: 'published',
     headlineJa: '仕事から私生活へ、3分で切り替える。',
     summaryJa: '瞑想タイマーと苔の育成',
@@ -204,10 +196,25 @@ const projects = [
   },
   {
     id: 'seidoku', title: '静読', kind: 'Webアプリ（PWA）', thumb: 'seidoku', status: 'published',
-    headlineJa: '通知も広告もない、静かな読書環境。',
-    summaryJa: '青空文庫をオフラインで読めるPWA',
-    currentFeaturesJa: ['青空文庫をオフラインで読める読書PWA', 'アカウント・広告・おすすめフィードなし'],
-    businessApplicationsJa: ['社内マニュアルを集中して読めるオフライン閲覧アプリ', 'PWAによるインストール不要の業務アプリ'],
+    headlineJa: '文章を、スマホの中だけで音声にして読み上げる。',
+    summaryJa: '端末内で動く音声読み上げ付きの青空文庫リーダー',
+    currentFeaturesJa: [
+      '青空文庫の作品を静かに読めるブラウザ読書サイト（PWA・オフライン対応）',
+      'スマートフォンのブラウザでも再生できる音声読み上げ。音声合成モデルを端末内で動かし、サーバーに本文を送らない',
+      '日本語の読み・アクセント解析（Open JTalk）をWebAssembly化し、軽量な音声合成モデルをONNX Runtime Webで推論',
+      'アカウント・広告・おすすめフィードなし',
+    ],
+    businessApplicationsJa: [
+      '社内マニュアルや作業手順書を、現場でスマホから聞ける読み上げツール',
+      '商品説明・観光案内・館内案内などの音声ガイド（専用アプリ不要のWebで提供）',
+      '高齢の方や文字を読むのが負担な方に向けた、Webサイト・お知らせの読み上げ',
+      '機密文書でも外部の音声APIに送らずに音声化できる仕組み（読みの精度・声の利用条件は用途ごとに確認が必要）',
+    ],
+    technologyJa: [
+      '音声合成：Tiny Voca Japanese（つくよみちゃん）に韻律の追加学習を行ったモデル',
+      '推論：ONNX Runtime Web（ブラウザ内）',
+      '日本語解析：Open JTalk / pyopenjtalk-plus を WebAssembly 化',
+    ],
     screenshots: site('seidoku', '静読', 640, 1198),
     video: yt('H1BN1Xkm1wI', '静読 SEIDOKU 紹介動画'),
     links: [{ label: '公式サイト', href: 'https://seidoku.jso.app/' }],
@@ -223,11 +230,11 @@ const categories = [
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
     projectIds: ['kuratabi', 'ohaka'], coverProjectIds: ['kuratabi', 'ohaka'] },
   { id: 'content', titleJa: '販促・コンテンツ制作', descriptionJa: '画像や動画の制作・加工を効率化', color: '#ec4899', color2: '#831843',
-    projectIds: ['gazohub', 'doga', 'vibe-mix'], coverProjectIds: ['gazohub', 'doga', 'vibe-mix'] },
+    projectIds: ['gazohub', 'doga', 'vibe-mix', 'seidoku'], coverProjectIds: ['gazohub', 'doga', 'vibe-mix'] },
   { id: 'global', titleJa: '多言語・海外対応', descriptionJa: '言葉・通貨・費用の障壁を減らす', color: '#8b5cf6', color2: '#3b0764',
     projectIds: ['sayscan', 'nomadcalc', 'travel-atm', 'nomadcalc-chrome'], coverProjectIds: ['sayscan', 'nomadcalc', 'travel-atm'] },
   { id: 'wellbeing', titleJa: '働き方・ウェルビーイング', descriptionJa: '習慣・集中・休息のための仕組み', color: '#14b8a6', color2: '#134e4a',
-    projectIds: ['mind-loop', 'kasane', 'mossu', 'lofi-window', 'seidoku'], coverProjectIds: ['mind-loop', 'mossu', 'kasane'] },
+    projectIds: ['mossu', 'kasane', 'lofi-window', 'seidoku'], coverProjectIds: ['mossu', 'kasane', 'lofi-window'] },
 ];
 
 const DEFAULT_CATEGORY = 'operations';
