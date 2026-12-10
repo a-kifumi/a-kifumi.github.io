@@ -1,6 +1,8 @@
 (function (g) {
 // Business catalog data (classic script: works from file:// and GitHub Pages).
-// - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11).
+// - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11),
+//   except AgriLens: a hackathon MVP (status 'prototype'), verified from its public repo,
+//   the owner's Zenn article and demo video.
 //   Mind Loop Reset is intentionally left out of this page (owner's request).
 // - currentFeaturesJa = what the published product does today.
 // - businessApplicationsJa = proposals only (not deployments). Never add metrics,
@@ -14,6 +16,39 @@ const site = (dir, alt, width, height) => [{ src: `${IMG}${dir}/site.jpg`, alt: 
 const yt = (id, title, aspect = '9 / 16') => ({ youtubeId: id, title, aspect });
 
 const projects = [
+  {
+    id: 'agrilens', title: 'AgriLens', kind: 'Webアプリ（試作）', thumb: 'agrilens', status: 'prototype',
+    headlineJa: '衛星データとAIで、ベテランの勘を誰にでも。',
+    summaryJa: '衛星データで農地を分析し、AIが助言する',
+    statusNoteJa: '第2回 Zenn AI Agent Hackathon 提出作品のMVP（デモ版）。一般公開のサービスではありません。',
+    currentFeaturesJa: [
+      '地図上で圃場（区画）を描いて登録・管理',
+      '衛星画像から植生指標（NDVI・NDMI・NDRE）を算出し、作物の状態を色分け表示',
+      '分析結果をもとに、水やり・施肥などの判断をAIエージェントが助言',
+      'ブラウザ上のチャットで、自然な言葉で相談できる',
+      '時系列の可視化とCSVエクスポート',
+    ],
+    businessApplicationsJa: [
+      '農業法人・JAなどでの圃場の見回り優先度づけや、生育状況の記録',
+      '衛星・ドローン・センサーのデータをAIが読み解き、現場担当者に判断材料を返す仕組み',
+      'ベテランの判断基準をデータとAIで共有し、新人教育や引き継ぎを支援',
+      '農業以外にも、山林・太陽光発電所・広い敷地などの遠隔モニタリングに応用（データの精度・頻度は対象ごとに検証が必要）',
+    ],
+    technologyJa: [
+      '衛星データ：Google Earth Engine',
+      'AI：Vertex AI 経由の Gemini / Gemma（モデル切り替え可）',
+      '地図：Leaflet.js、バックエンド：Node.js + Express（Cloud Run）',
+    ],
+    screenshots: [
+      { src: 'assets/projects/agrilens/app-1.jpg', alt: 'AgriLensの圃場分析画面。衛星画像上で選んだ区画をNDVIで色分け表示している', width: 800, height: 496 },
+      { src: 'assets/projects/agrilens/app-2.jpg', alt: 'AgriLensのシステム構成図。Webアプリ、Node.js（Cloud Run）、Google Earth Engine、Vertex AI の連携', width: 800, height: 651 },
+    ],
+    video: yt('XBkav1HUccA', '農地AIエージェント AgriLens MVP紹介', '16 / 9'),
+    links: [
+      { label: 'Zennの解説記事', href: 'https://zenn.dev/service/articles/b1095e5acb32c9' },
+      { label: 'GitHub', href: 'https://github.com/a-kifumi/agrilens-zenn' },
+    ],
+  },
   {
     id: 'onvault', title: 'OnVault', kind: 'iOSアプリ', thumb: 'onvault', status: 'published',
     headlineJa: '紙の資料を、クラウドに送らず検索できる。',
@@ -227,6 +262,8 @@ const categories = [
     projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
     projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
+  { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#84cc16', color2: '#3f6212',
+    projectIds: ['agrilens', 'onvault', 'seidoku', 'bookleaf'], coverProjectIds: ['agrilens', 'onvault', 'seidoku'] },
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
     projectIds: ['kuratabi', 'ohaka'], coverProjectIds: ['kuratabi', 'ohaka'] },
   { id: 'content', titleJa: '販促・コンテンツ制作', descriptionJa: '画像や動画の制作・加工を効率化', color: '#ec4899', color2: '#831843',

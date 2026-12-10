@@ -174,7 +174,7 @@ function renderCategory(id) {
         <span class="meta">
           <span class="t">${esc(p.title)}</span>
           <span class="d">${esc(p.summaryJa)}</span>
-          <span class="badges"><span class="badge ok">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></span>
+          <span class="badges"><span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></span>
         </span>
       </a></li>`;
   }).join('');
@@ -183,7 +183,7 @@ function renderCategory(id) {
 /* ================================================================ list */
 let listFilter = 'all';
 function renderList() {
-  $('#list-sub').textContent = `公開中のプロダクト ${projects.length}件（事業課題ごとに重複して掲載しているものがあります）`;
+  $('#list-sub').textContent = `${projects.filter(p => p.status === 'published').length}件の公開中プロダクトと${projects.filter(p => p.status !== 'published').length}件の参考試作（事業課題ごとに重複して掲載しているものがあります）`;
   $('#filters').innerHTML = [`<button type="button" data-filter="all" aria-pressed="${listFilter === 'all'}">すべて</button>`]
     .concat(categories.map(c => `<button type="button" data-filter="${c.id}" style="--c:${c.color}" aria-pressed="${listFilter === c.id}"><i></i>${esc(c.titleJa)}</button>`)).join('');
   const items = listFilter === 'all' ? projects : catById[listFilter].projectIds.map(id => projectById[id]);
@@ -227,9 +227,10 @@ function renderDetail(pid, ctxCat) {
       <small>再生するとYouTube（youtube-nocookie.com）から読み込みます</small></div>` : '';
   $('#detail-body').innerHTML = `
     <div class="d-kicker">${cats.map(k => `<a class="cat" style="--c:${k.color}" href="${toHash({ category: k.id })}" data-cat-link="${k.id}">${esc(k.titleJa)}</a>`).join('')}
-      <span class="badge ok">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></div>
+      <span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></div>
     <h2 id="d-title" tabindex="-1">${esc(p.title)}</h2>
     <p class="d-head">${esc(p.headlineJa)}</p>
+    ${p.statusNoteJa ? `<p class="d-note">${esc(p.statusNoteJa)}</p>` : ''}
     <div class="gallery${shape}" aria-label="実際の画面">${shots}</div>
     ${video}
     <div class="d-grid">
@@ -239,7 +240,7 @@ function renderDetail(pid, ctxCat) {
     </div>
     ${p.technologyJa ? `<details class="d-tech"><summary>技術の要点</summary><ul>${p.technologyJa.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     <div class="d-actions">
-      <a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>実物を見る（${esc(primary.label)}）</a>
+      <a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>
       <a class="btn" href="#view=contact" data-nav="contact">このような仕組みを相談する</a>
     </div>
     ${p.links.length > 1 ? `<p class="d-share">${p.links.slice(1).map(l => `<a class="linklike" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</p>` : ''}
