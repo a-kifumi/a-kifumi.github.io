@@ -1,17 +1,18 @@
-// Business catalog data.
+(function (g) {
+// Business catalog data (classic script: works from file:// and GitHub Pages).
 // - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11).
 // - currentFeaturesJa = what the published product does today.
 // - businessApplicationsJa = proposals only (not deployments). Never add metrics,
 //   customer names or testimonials without evidence.
 // - Images reuse /images/preview-3d/ (same origin). Folder thumbnails live in
-//   /business/assets/thumbs/<thumb>.webp (300x400 crops of the first screenshot).
+//   business/assets/thumbs/<thumb>.webp (300x400 crops of the first screenshot).
 
-const IMG = '/images/preview-3d/';
+const IMG = '../images/preview-3d/';
 const app = (dir, alt) => [1, 2, 3, 4].map(i => ({ src: `${IMG}${dir}/app-${i}.jpg`, alt: `${alt}の画面 ${i}`, width: 460, height: 999 }));
 const site = (dir, alt, width, height) => [{ src: `${IMG}${dir}/site.jpg`, alt: `${alt}のWebサイト画面`, width, height }];
 const yt = (id, title, aspect = '9 / 16') => ({ youtubeId: id, title, aspect });
 
-export const projects = [
+const projects = [
   {
     id: 'onvault', title: 'OnVault', kind: 'iOSアプリ', thumb: 'onvault', status: 'published',
     headlineJa: '紙の資料を、クラウドに送らず検索できる。',
@@ -86,9 +87,9 @@ export const projects = [
     summaryJa: 'タブセットの保存、検索、復元',
     currentFeaturesJa: ['開いているタブをセットとして保存', '保存したセットを検索して復元', '端末内保存が基本'],
     businessApplicationsJa: ['調査・見積もり作業ごとのブラウザ環境の管理', '社内の定型作業で使うページ群の呼び出し'],
-    screenshots: [1, 3, 4].map(i => ({ src: `/images/mossu-tab-parking/ja/screenshot-0${i}.jpg`, alt: `こけこけのタブの預かり所の画面 ${i}`, width: 1280, height: 800 })),
+    screenshots: [1, 3, 4].map(i => ({ src: `../images/mossu-tab-parking/ja/screenshot-0${i}.jpg`, alt: `こけこけのタブの預かり所の画面 ${i}`, width: 1280, height: 800 })),
     video: yt('webUY8GEiyw', 'MOSSU Tab Parking 紹介動画', '16 / 9'),
-    links: [{ label: '詳細ページ', href: '/ja/mossu-tab-parking/' }],
+    links: [{ label: '詳細ページ', href: '../ja/mossu-tab-parking/' }],
   },
   {
     id: 'kuratabi', title: 'くら旅', kind: 'Webサービス', thumb: 'kuratabi', status: 'published',
@@ -214,7 +215,7 @@ export const projects = [
 ];
 
 // Folder tints: colourful but translucent (glass folder).
-export const categories = [
+const categories = [
   { id: 'information', titleJa: '情報管理・検索', descriptionJa: '必要な情報をすぐ探せる仕組み', color: '#3b82f6', color2: '#1e3a8a',
     projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
@@ -229,11 +230,11 @@ export const categories = [
     projectIds: ['mind-loop', 'kasane', 'mossu', 'lofi-window', 'seidoku'], coverProjectIds: ['mind-loop', 'mossu', 'kasane'] },
 ];
 
-export const DEFAULT_CATEGORY = 'operations';
+const DEFAULT_CATEGORY = 'operations';
 
 // Public contact routes that already appear on the site. No email address is
 // published on the portfolio, so X (DM) is the primary route.
-export const contact = {
+const contact = {
   primary: { label: 'X（@akifumiweb）で相談する', href: 'https://x.com/akifumiweb' },
   others: [
     { label: 'GitHub', href: 'https://github.com/a-kifumi' },
@@ -243,4 +244,7 @@ export const contact = {
   canonical: 'https://a-kifumi.github.io/business/',
 };
 
-export const projectById = Object.fromEntries(projects.map(p => [p.id, p]));
+const projectById = Object.fromEntries(projects.map(p => [p.id, p]));
+
+g.BizData = { projects, categories, DEFAULT_CATEGORY, contact, projectById };
+})(typeof window !== 'undefined' ? window : globalThis);

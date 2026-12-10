@@ -1,9 +1,10 @@
-import { projects, categories, projectById, contact, DEFAULT_CATEGORY } from './data.js';
-import { parseHash, toHash, clampIndex } from './route.js';
+(function () {
+const { projects, categories, projectById, contact, DEFAULT_CATEGORY } = window.BizData;
+const { parseHash, toHash, clampIndex } = window.BizRoute;
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const thumb = p => `/business/assets/thumbs/${p.thumb}.webp`;
+const thumb = p => `assets/thumbs/${p.thumb}.webp`;
 const catById = Object.fromEntries(categories.map(c => [c.id, c]));
 const known = { categoryIds: categories.map(c => c.id), projectIds: projects.map(p => p.id) };
 const catsOf = id => categories.filter(c => c.projectIds.includes(id));
@@ -405,3 +406,4 @@ addEventListener('pointerdown', () => document.body.classList.remove('kbd'), tru
 buildCarousel();
 render();
 addEventListener('resize', () => layout());
+})();

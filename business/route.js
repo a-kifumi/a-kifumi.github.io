@@ -1,3 +1,4 @@
+(function (g) {
 // Pure helpers for the /business/ URL state (hash based, works on GitHub Pages).
 // Examples: #category=operations  #category=operations&project=onvault
 //           #project=onvault      #view=list   #view=contact
@@ -9,7 +10,7 @@ const VIEWS = ['list', 'contact'];
  * @param {{categoryIds: string[], projectIds: string[]}} known
  * @returns {{category: string|null, project: string|null, view: string|null}}
  */
-export function parseHash(hash, known) {
+function parseHash(hash, known) {
   const raw = String(hash || '').replace(/^#/, '');
   const q = new URLSearchParams(raw.includes('=') ? raw : (VIEWS.includes(raw) ? `view=${raw}` : ''));
   const category = q.get('category');
@@ -23,7 +24,7 @@ export function parseHash(hash, known) {
 }
 
 /** @param {{category?: string|null, project?: string|null, view?: string|null}} s */
-export function toHash(s) {
+function toHash(s) {
   const parts = [];
   if (s.view) parts.push(`view=${s.view}`);
   if (s.category) parts.push(`category=${s.category}`);
@@ -32,6 +33,9 @@ export function toHash(s) {
 }
 
 /** Index after moving `delta` within [0, n), non-looping. */
-export function clampIndex(i, delta, n) {
+function clampIndex(i, delta, n) {
   return Math.max(0, Math.min(n - 1, i + delta));
 }
+
+g.BizRoute = { parseHash, toHash, clampIndex };
+})(typeof window !== 'undefined' ? window : globalThis);

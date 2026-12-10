@@ -20,7 +20,7 @@ node --test business/tests/catalog.test.mjs
 ## 製品を追加する
 
 1. `docs/project-addition-policy.md` のゲートを満たしていること（公開済み・一次情報で確認済み）。
-2. スクリーンショットを `images/preview-3d/<dir>/` に置く（既存と同じ）。
+2. スクリーンショットを `images/preview-3d/<dir>/` に置く（data.js からは `../images/...` の相対パスで参照）。
 3. サムネイルを作る（例）:
    ```bash
    python3 -c "from PIL import Image; im=Image.open('images/preview-3d/<dir>/site.jpg').convert('RGB'); w,h=im.size; im=im.crop((0,0,w,min(h,int(w*4/3)))); im.thumbnail((300,400)); im.save('business/assets/thumbs/<dir>.webp','WEBP',quality=72,method=6)"
