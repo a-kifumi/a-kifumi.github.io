@@ -62,10 +62,10 @@ const projects = [
   },
   {
     id: 'houji-tool', title: '法事の道具箱', kind: 'Webツール', thumb: 'houji-tool', status: 'published',
-    headlineJa: '業界固有の計算や書類作成を、ひとつのツールに。',
-    summaryJa: '日程計算と案内・出欠・進行表の出力',
-    currentFeaturesJa: ['命日を入力して四十九日・年回忌の日程を算出', '案内・出欠（RSVP）・進行表をまとめて作成', 'PDF / ICS / CSV で出力'],
-    businessApplicationsJa: ['点検期限・更新期限など、業界固有のルールに沿った日付計算', '定型の案内文・帳票・見積書の自動作成', 'カレンダー（ICS）やCSVでの既存業務への受け渡し'],
+    headlineJa: '業界固有のルールを、ソフトウェアに落とし込む。',
+    summaryJa: '法要日程の計算・案内・出欠・定型書類の出力',
+    currentFeaturesJa: ['法要日程の計算（命日から四十九日・年回忌を算出）', '案内・出欠（RSVP）管理・進行表の作成', '定型書類の出力（PDF / ICS / CSV）'],
+    businessApplicationsJa: ['建設業の点検期限管理', '製造業の納期計算', '専門サービス業の定型書類作成'],
     technologyJa: ['ブラウザで動くWebアプリ', 'PDF / ICS / CSV 生成'],
     screenshots: site('houji-tool', '法事の道具箱', 640, 967),
     links: [{ label: '公式サイト', href: 'https://houji-tool.mjo.app/' }],
@@ -256,6 +256,33 @@ const projects = [
   },
 ];
 
+// What each product proves (FIELD DX positioning: products are evidence that a
+// real field problem can be turned into a product, not items for sale).
+const PROOF = {
+  'houji-tool': { domainJa: '寺院・葬祭関連業務', capabilityJa: '特定業界の業務ルールの製品化', transferJa: ['期限管理', '帳票生成', '計算'], tagsJa: ['業界固有ロジック', '帳票生成', '期限管理', '業務システム'] },
+  'onvault': { domainJa: '紙の文書管理', capabilityJa: '紙業務のデジタル化', transferJa: ['OCR', '文書検索', '情報管理'], tagsJa: ['オンデバイスOCR', '全文検索', '機密情報の取り扱い'] },
+  'hanrei': { domainJa: '法律・専門情報', capabilityJa: '専門情報のデータベース化', transferJa: ['製品検索', '技術資料検索'], tagsJa: ['データ構造化', '検索サイト', '専門知識の発信'] },
+  'kuratabi': { domainJa: '観光・酒蔵体験', capabilityJa: '業界特化の顧客向けサービス', transferJa: ['予約', '施設検索'], tagsJa: ['業界特化サービス', '検索', '予約導線'] },
+  'gazohub': { domainJa: '画像制作・加工', capabilityJa: 'コンテンツ処理の自動化', transferJa: ['商品画像', '入稿作業'], tagsJa: ['ブラウザ内処理', '一括変換', '販促素材'] },
+  'sayscan': { domainJa: '旅行・多言語', capabilityJa: 'カメラ認識と多言語処理', transferJa: ['現場入力', '外国人対応'], tagsJa: ['カメラ認識', '翻訳', 'モバイル'] },
+  'nomadcalc': { domainJa: '旅行・通貨', capabilityJa: '複雑な計算の簡略化', transferJa: ['見積もり', '料金計算'], tagsJa: ['計算ロジック', 'オフライン', 'モバイル'] },
+  'agrilens': { domainJa: '農業・圃場管理', capabilityJa: '衛星データとAIによる現場判断の支援', transferJa: ['遠隔モニタリング', 'AIエージェント', '判断基準の共有'], tagsJa: ['衛星データ', '生成AI', '地図'] },
+  'houji-app': { domainJa: '寺院・葬祭関連（個人向け）', capabilityJa: '期限計算と通知の自動化', transferJa: ['期限管理', '通知'], tagsJa: ['期限管理', '通知', 'モバイル'] },
+  'kasane': { domainJa: '習慣・時間管理', capabilityJa: '複数工程の時間管理', transferJa: ['作業時間管理', 'ルーティン管理'], tagsJa: ['タイマー', '記録', 'モバイル'] },
+  'json-bay': { domainJa: 'データ変換', capabilityJa: '業務データの変換・検証', transferJa: ['システム間連携', '入力検証'], tagsJa: ['データ変換', 'Excel / CSV', 'ブラウザ内処理'] },
+  'bookleaf': { domainJa: '読書・紙の資料', capabilityJa: '紙資料のOCRと分類', transferJa: ['マニュアル検索', '資料整理'], tagsJa: ['OCR', '検索', 'モバイル'] },
+  'tab-parking': { domainJa: 'ブラウザ作業', capabilityJa: '作業環境の保存と再現', transferJa: ['調査作業の管理', '定型作業の呼び出し'], tagsJa: ['Chrome拡張', '端末内保存'] },
+  'ohaka': { domainJa: '墓石の手入れ', capabilityJa: '質問に答えるだけの診断・案内', transferJa: ['商品診断', '問い合わせ前の自己解決'], tagsJa: ['診断フロー', '画像入力', '情報発信'] },
+  'doga': { domainJa: '動画制作・加工', capabilityJa: '動画処理のブラウザ内完結', transferJa: ['販促動画', '素材処理'], tagsJa: ['ブラウザ内処理', '動画'] },
+  'vibe-mix': { domainJa: '音楽・音声', capabilityJa: '音声処理の自動化', transferJa: ['店舗BGM', '音声素材の加工'], tagsJa: ['音声処理', 'ブラウザ内処理'] },
+  'nomadcalc-chrome': { domainJa: '海外購入・価格比較', capabilityJa: '手数料込みの実費計算', transferJa: ['仕入れ価格の算出', '価格比較'], tagsJa: ['Chrome拡張', '計算ロジック'] },
+  'travel-atm': { domainJa: '海外での出金', capabilityJa: '複数条件の費用比較', transferJa: ['料金シミュレーター', '概算見積もり'], tagsJa: ['比較シミュレーション', '計算ロジック'] },
+  'mossu': { domainJa: '休息・メンタルケア', capabilityJa: '継続を促すゲーム要素の設計', transferJa: ['習慣化支援', '従業員向けツール'], tagsJa: ['育成ゲーム', 'モバイル'] },
+  'lofi-window': { domainJa: '集中・リラックス', capabilityJa: 'ライブ映像と音楽の組み合わせ', transferJa: ['店舗サイネージ', '待合室の演出'], tagsJa: ['ライブ映像', 'Webアプリ'] },
+  'seidoku': { domainJa: '読書・音声', capabilityJa: '端末内で動く音声読み上げ', transferJa: ['マニュアル読み上げ', '音声ガイド'], tagsJa: ['音声合成', 'オンデバイスAI', 'PWA'] },
+};
+for (const p of projects) Object.assign(p, PROOF[p.id] || {});
+
 // Folder tints: colourful but translucent (glass folder).
 const categories = [
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
@@ -279,13 +306,14 @@ const DEFAULT_CATEGORY = 'operations';
 // Public contact routes that already appear on the site. No email address is
 // published on the portfolio, so X (DM) is the primary route.
 const contact = {
-  primary: { label: 'X（@akifumiweb）で相談する', href: 'https://x.com/akifumiweb' },
+  primary: { label: 'X（@akifumiweb）のDMで相談する', href: 'https://x.com/akifumiweb' },
   others: [
     { label: 'GitHub', href: 'https://github.com/a-kifumi' },
     { label: 'App Store 開発者ページ', href: 'https://apps.apple.com/us/developer/akifumi-yoshimura/id1819749795' },
     { label: 'YouTube（アプリ紹介動画）', href: 'https://www.youtube.com/@akifumi_ai' },
   ],
   canonical: 'https://a-kifumi.github.io/business/',
+  brand: 'FIELD DX',
 };
 
 const projectById = Object.fromEntries(projects.map(p => [p.id, p]));

@@ -173,7 +173,7 @@ function renderCategory(id) {
         <span class="shot"><img src="${thumb(p)}" alt="${esc(p.screenshots[0].alt)}" width="300" height="400" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async"></span>
         <span class="meta">
           <span class="t">${esc(p.title)}</span>
-          <span class="d">${esc(p.summaryJa)}</span>
+          <span class="d">${esc(p.capabilityJa || p.summaryJa)}</span>
           <span class="badges"><span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></span>
         </span>
       </a></li>`;
@@ -189,7 +189,7 @@ function renderList() {
   const items = listFilter === 'all' ? projects : catById[listFilter].projectIds.map(id => projectById[id]);
   $('#list-rows').innerHTML = items.map(p => `<li><a href="${toHash({ view: 'list', project: p.id })}" data-project="${p.id}">
       <img src="${thumb(p)}" alt="" width="48" height="64" loading="lazy" decoding="async">
-      <span><span class="rt">${esc(p.title)}</span><br><span class="rd">${esc(p.summaryJa)} · ${esc(p.kind)}</span>
+      <span><span class="rt">${esc(p.title)}</span><br><span class="rd">${esc(p.capabilityJa || p.summaryJa)} · ${esc(p.kind)}</span>
       <span class="rc">${catsOf(p.id).map(c => `<span style="--c:${c.color}">${esc(c.titleJa)}</span>`).join('')}</span></span>
     </a></li>`).join('');
 }
@@ -202,11 +202,17 @@ $('#filters').addEventListener('click', e => {
 });
 
 /* ================================================================ contact */
-function renderContact() {
-  $('#contact-actions').innerHTML = `
+function contactHTML() {
+  return `
     <a class="btn" href="${contact.primary.href}" target="_blank" rel="noopener">${esc(contact.primary.label)}</a>
     <p class="others">${contact.others.map(o => `<a href="${o.href}" target="_blank" rel="noopener">${esc(o.label)}</a>`).join('')}</p>`;
+}
+function renderContact() {
+  $('#contact-actions').innerHTML = contactHTML();
   $('#share-url').textContent = contact.canonical;
+}
+function renderReferral() {
+  $('#referral-actions').innerHTML = contactHTML();
 }
 
 /* ================================================================ detail */
@@ -228,21 +234,29 @@ function renderDetail(pid, ctxCat) {
   $('#detail-body').innerHTML = `
     <div class="d-kicker">${cats.map(k => `<a class="cat" style="--c:${k.color}" href="${toHash({ category: k.id })}" data-cat-link="${k.id}">${esc(k.titleJa)}</a>`).join('')}
       <span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></div>
+    <p class="d-eyebrow">${p.status === 'published' ? '業界特化型プロダクトの開発実績' : '参考試作（技術検証）'}</p>
     <h2 id="d-title" tabindex="-1">${esc(p.title)}</h2>
     <p class="d-head">${esc(p.headlineJa)}</p>
     ${p.statusNoteJa ? `<p class="d-note">${esc(p.statusNoteJa)}</p>` : ''}
+    ${p.domainJa || p.capabilityJa ? `<dl class="d-facts">
+      ${p.domainJa ? `<div><dt>対象領域</dt><dd>${esc(p.domainJa)}</dd></div>` : ''}
+      ${p.capabilityJa ? `<div><dt>証明できる能力</dt><dd>${esc(p.capabilityJa)}</dd></div>` : ''}
+      ${p.transferJa ? `<div><dt>横展開できる技術</dt><dd>${p.transferJa.map(esc).join('・')}</dd></div>` : ''}
+    </dl>` : ''}
     <div class="gallery${shape}" aria-label="実際の画面">${shots}</div>
     ${video}
     <div class="d-grid">
-      <section class="d-sec"><h3>現在できること（公開済みの機能）</h3><ul>${p.currentFeaturesJa.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
-      <section class="d-sec apply"><h3>企業向けに応用できること（提案例）</h3><ul>${p.businessApplicationsJa.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-        <p class="caveat">※ 企業での導入実績ではありません。この技術を応用した開発のご提案例です。</p></section>
+      <section class="d-sec"><h3>実装した機能</h3><ul>${p.currentFeaturesJa.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
+      <section class="d-sec apply"><h3>他業界への応用可能性</h3><ul>${p.businessApplicationsJa.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+        <p class="caveat">応用例は提案です。対象業務に合わせて、現場と一緒に設計します。</p></section>
     </div>
+    ${p.tagsJa ? `<p class="d-tags">${p.tagsJa.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
     ${p.technologyJa ? `<details class="d-tech"><summary>技術の要点</summary><ul>${p.technologyJa.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     <div class="d-actions">
       <a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>
-      <a class="btn" href="#view=contact" data-nav="contact">このような仕組みを相談する</a>
+      <a class="btn" href="#view=contact" data-nav="contact">この技術で共同開発を相談する</a>
     </div>
+    <p class="d-disclaimer">自社開発実績です。企業への導入効果を示す事例ではありません。</p>
     ${p.links.length > 1 ? `<p class="d-share">${p.links.slice(1).map(l => `<a class="linklike" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</p>` : ''}
     <p class="d-share"><button type="button" class="linklike" data-share="project">この実績を共有</button><button type="button" class="linklike" data-copy="project">リンクをコピー</button></p>`;
   dialog.scrollTop = 0;
@@ -305,6 +319,7 @@ function closeTop() {
   render();
 }
 
+const VIEW_RENDER = { list: renderList, contact: renderContact, process: () => {}, referral: renderReferral };
 function render() {
   const prev = state;
   state = parseHash(location.hash, known);
@@ -314,18 +329,20 @@ function render() {
     if (i !== index) { index = i; layout(); }
   }
   // panels
-  const catPanel = $('#panel-category'), listPanel = $('#panel-list'), contactPanel = $('#panel-contact');
+  const catPanel = $('#panel-category');
   const showCat = !!state.category && !state.view;
   const showList = state.view === 'list';
-  const showContact = state.view === 'contact';
+  const showContact = !!state.view && state.view !== 'list';   // contact / process / referral: static panels
   if (showCat && (prev.category !== state.category || catPanel.hidden)) renderCategory(state.category);
-  if (showList && listPanel.hidden) renderList();
-  if (showContact && contactPanel.hidden) renderContact();
   catPanel.hidden = !showCat;
-  listPanel.hidden = !showList;
-  contactPanel.hidden = !showContact;
-  document.body.classList.toggle('locked', showCat || showList || showContact);
-  $('#main').inert = showCat || showList || showContact;
+  for (const [view, render] of Object.entries(VIEW_RENDER)) {
+    const panel = $(`#panel-${view}`);
+    const show = state.view === view;
+    if (show && panel.hidden) render();
+    panel.hidden = !show;
+  }
+  document.body.classList.toggle('locked', showCat || !!state.view);
+  $('#main').inert = showCat || !!state.view;
 
   // detail dialog
   if (state.project) {
@@ -341,7 +358,7 @@ function render() {
   if (!state.project) {
     if (showCat && (prev.category !== state.category || prev.view)) $('#cat-title').focus({ preventScroll: true });
     else if (showList && prev.view !== 'list') $('#list-title').focus({ preventScroll: true });
-    else if (showContact && prev.view !== 'contact') $('#contact-title').focus({ preventScroll: true });
+    else if (showContact && prev.view !== state.view) $(`#${state.view}-title`).focus({ preventScroll: true });
     else if (!showCat && !showList && !showContact && (prev.category || prev.view)) focusCenter();
     else if (prev.project && showCat) $(`#cat-cards [data-project="${prev.project}"]`)?.focus({ preventScroll: true });
     else if (prev.project && showList) $(`#list-rows [data-project="${prev.project}"]`)?.focus({ preventScroll: true });
@@ -350,7 +367,7 @@ function render() {
   const url = `a-kifumi.github.io/business/${toHash(state)}`;
   $('#dock-url').textContent = url;
   const c = state.project ? projectById[state.project] : state.category ? catById[state.category] : null;
-  document.title = c ? `${c.title || c.titleJa} — akifumi Business` : 'akifumi — 事業課題別の開発実績（法人・事業者の方へ）';
+  document.title = c ? `${c.title || c.titleJa} — FIELD DX` : 'FIELD DX — 現場の困りごとを、小さな仕組みで解決する｜akifumi';
 }
 window.addEventListener('popstate', render);
 window.addEventListener('hashchange', render);
@@ -394,7 +411,7 @@ document.addEventListener('click', async e => {
     const url = urlFor(s.dataset.share);
     const p = state.project && s.dataset.share === 'project' ? projectById[state.project] : null;
     if (navigator.share) {
-      try { await navigator.share({ title: p ? `${p.title} — akifumi` : 'akifumi — Business Solutions', url }); return; }
+      try { await navigator.share({ title: p ? `${p.title} — akifumi` : 'FIELD DX — akifumi', url }); return; }
       catch (err) { if (err?.name === 'AbortError') return; }
     }
     copy(url);

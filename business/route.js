@@ -1,9 +1,9 @@
 (function (g) {
 // Pure helpers for the /business/ URL state (hash based, works on GitHub Pages).
 // Examples: #category=operations  #category=operations&project=onvault
-//           #project=onvault      #view=list   #view=contact
+//           #project=onvault      #view=list   #view=contact  #view=process  #view=referral
 
-const VIEWS = ['list', 'contact'];
+const VIEWS = ['list', 'contact', 'process', 'referral'];
 
 /**
  * @param {string} hash  location.hash (with or without '#')

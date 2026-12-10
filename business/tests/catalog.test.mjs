@@ -46,6 +46,7 @@ test('features and business applications are separate and non-empty; links are r
     assert.ok(p.links.length > 0, p.id);
     for (const l of p.links) assert.match(l.href, /^(https:\/\/|\.\.\/)/, `${p.id} ${l.href}`);
     assert.ok(['published', 'prototype'].includes(p.status));
+    assert.ok(p.capabilityJa && p.domainJa && p.transferJa?.length, `proof fields missing: ${p.id}`);
   }
   assert.match(contact.primary.href, /^https:\/\//);
 });
@@ -64,6 +65,8 @@ test('hash routing round-trips and rejects unknown ids', () => {
   assert.deepEqual({ ...parseHash('#category=operations', known) }, { category: 'operations', project: null, view: null });
   assert.deepEqual({ ...parseHash('#project=onvault', known) }, { category: null, project: 'onvault', view: null });
   assert.deepEqual({ ...parseHash('#view=list&project=kasane', known) }, { category: null, project: 'kasane', view: 'list' });
+  assert.deepEqual({ ...parseHash('#view=process', known) }, { category: null, project: null, view: 'process' });
+  assert.deepEqual({ ...parseHash('#referral', known) }, { category: null, project: null, view: 'referral' });
   assert.deepEqual({ ...parseHash('#list', known) }, { category: null, project: null, view: 'list' });
   assert.deepEqual({ ...parseHash('#category=nope&project=nope', known) }, { category: null, project: null, view: null });
   assert.deepEqual({ ...parseHash('', known) }, { category: null, project: null, view: null });
