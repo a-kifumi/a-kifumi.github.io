@@ -1,0 +1,246 @@
+// Business catalog data.
+// - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11).
+// - currentFeaturesJa = what the published product does today.
+// - businessApplicationsJa = proposals only (not deployments). Never add metrics,
+//   customer names or testimonials without evidence.
+// - Images reuse /images/preview-3d/ (same origin). Folder thumbnails live in
+//   /business/assets/thumbs/<thumb>.webp (300x400 crops of the first screenshot).
+
+const IMG = '/images/preview-3d/';
+const app = (dir, alt) => [1, 2, 3, 4].map(i => ({ src: `${IMG}${dir}/app-${i}.jpg`, alt: `${alt}の画面 ${i}`, width: 460, height: 999 }));
+const site = (dir, alt, width, height) => [{ src: `${IMG}${dir}/site.jpg`, alt: `${alt}のWebサイト画面`, width, height }];
+const yt = (id, title, aspect = '9 / 16') => ({ youtubeId: id, title, aspect });
+
+export const projects = [
+  {
+    id: 'onvault', title: 'OnVault', kind: 'iOSアプリ', thumb: 'onvault', status: 'published',
+    headlineJa: '紙の資料を、クラウドに送らず検索できる。',
+    summaryJa: 'オフラインOCR・保存・検索',
+    currentFeaturesJa: ['端末内でOCRを行い、文書をスキャン・保存', '保存した文書をテキストで検索', 'クラウドへ送信しない完全オフライン動作'],
+    businessApplicationsJa: ['紙の契約書や点検記録から、必要な情報をすぐ探す仕組み', '社外に出せない資料を端末内で扱う検索ツール', '組織での共有やアクセス制御などは、要件に応じて別途設計します'],
+    technologyJa: ['iOSネイティブ（オンデバイスOCR）', 'ローカル保存と全文検索'],
+    screenshots: app('onvault', 'OnVault'),
+    video: yt('ka8p9WC1lAU', 'オフライン特化型OCRアプリ紹介動画'),
+    links: [{ label: '公式サイト', href: 'https://onvault.mjo.app/' }, { label: 'App Store', href: 'https://apps.apple.com/us/app/onvault-offline-ocr-search/id6759666838' }],
+  },
+  {
+    id: 'houji-tool', title: '法事の道具箱', kind: 'Webツール', thumb: 'houji-tool', status: 'published',
+    headlineJa: '業界固有の計算や書類作成を、ひとつのツールに。',
+    summaryJa: '日程計算と案内・出欠・進行表の出力',
+    currentFeaturesJa: ['命日を入力して四十九日・年回忌の日程を算出', '案内・出欠（RSVP）・進行表をまとめて作成', 'PDF / ICS / CSV で出力'],
+    businessApplicationsJa: ['点検期限・更新期限など、業界固有のルールに沿った日付計算', '定型の案内文・帳票・見積書の自動作成', 'カレンダー（ICS）やCSVでの既存業務への受け渡し'],
+    technologyJa: ['ブラウザで動くWebアプリ', 'PDF / ICS / CSV 生成'],
+    screenshots: site('houji-tool', '法事の道具箱', 640, 967),
+    links: [{ label: '公式サイト', href: 'https://houji-tool.mjo.app/' }],
+  },
+  {
+    id: 'houji-app', title: '法事管理アプリ', kind: 'iOSアプリ', thumb: 'houji-app', status: 'published',
+    headlineJa: '期限と予定を、自動で計算して通知する。',
+    summaryJa: '回忌法要の日付計算・通知・管理',
+    currentFeaturesJa: ['命日から四十九日・一周忌などを自動計算', '故人登録と法事カレンダー', '通知による見落とし防止'],
+    businessApplicationsJa: ['契約更新・定期点検など、期限のある予定の自動計算と通知', '業界特有の予定管理を、スマートフォンアプリとして提供'],
+    screenshots: app('houji-app', '法事管理アプリ'),
+    links: [{ label: '公式サイト', href: 'https://houji.mjo.app/' }, { label: 'App Store', href: 'https://apps.apple.com/jp/app/id6751766465' }],
+  },
+  {
+    id: 'kasane', title: 'KASANE', kind: 'iOSアプリ', thumb: 'kasane', status: 'published',
+    headlineJa: '複数の作業時間を、同時に見える化する。',
+    summaryJa: '複数タイマーと日々の習慣管理',
+    currentFeaturesJa: ['複数のタイマーを並行して管理', 'デイリーカードで日々の習慣を記録', '決まった時刻に縛られない習慣管理'],
+    businessApplicationsJa: ['複数工程の作業時間の管理（調理・清掃・検査など）', '現場スタッフのルーティン実施のチェック'],
+    screenshots: app('kasane', 'KASANE'),
+    video: yt('Y4_GtPUDpgo', '習慣系マルチタイマーアプリ「KASANE」紹介動画'),
+    links: [{ label: '公式サイト', href: 'https://kasane-lp.akifumi.workers.dev/' }, { label: 'App Store', href: 'https://apps.apple.com/jp/app/kasane-habit-multi-timer/id6772861577' }],
+  },
+  {
+    id: 'json-bay', title: 'JSON Bay', kind: 'Webツール', thumb: 'json-bay', status: 'published',
+    headlineJa: 'システム間のデータ変換を、ブラウザで完結。',
+    summaryJa: 'JSON整形・検証、CSV/YAML/XLSX変換',
+    currentFeaturesJa: ['JSONの整形・バリデーション', 'CSV / YAML / XLSX との相互変換', 'ブラウザ内で動作'],
+    businessApplicationsJa: ['Excel・CSVと業務システム間のデータ変換', '取込前の入力データ検証', 'システム間連携の補助ツール'],
+    screenshots: site('json-bay', 'JSON Bay', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://jso.app/ja' }],
+  },
+  {
+    id: 'hanrei', title: '判例ひろば', kind: 'Webサイト', thumb: 'hanrei-hiroba', status: 'published',
+    headlineJa: '専門的な情報を、探しやすく整理する。',
+    summaryJa: '判例を争点・転機・学びで整理したDB',
+    currentFeaturesJa: ['判例を争点・転機・学びの観点で要約', '一般の人にもわかりやすい形で掲載するデータベース'],
+    businessApplicationsJa: ['社内規程・商品情報・技術資料の構造化と検索サイト化', '専門知識を顧客向けにわかりやすく発信するサイト'],
+    screenshots: site('hanrei-hiroba', '判例ひろば', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://hanrei-hiroba.com/' }],
+  },
+  {
+    id: 'bookleaf', title: 'Book Leaf', kind: 'iOSアプリ', thumb: 'bookleaf', status: 'published',
+    headlineJa: '紙のページを、検索できるデータに。',
+    summaryJa: '紙の本をOCRし、検索できるノートに',
+    currentFeaturesJa: ['紙の本のページを撮影してOCR', '書籍単位で整理し、テキストで検索'],
+    businessApplicationsJa: ['紙のマニュアル・カタログのOCRと分類', '現場で紙資料をすぐ引ける検索の仕組み'],
+    screenshots: app('bookleaf', 'Book Leaf'),
+    video: yt('x-8yaUalWLM', 'Book Leafで紙本ページを記録して検索'),
+    links: [{ label: '公式サイト', href: 'https://bookleaf.mjo.app/' }, { label: 'App Store', href: 'https://apps.apple.com/jp/app/book-leaf-ocr-book-notes/id6747080786' }],
+  },
+  {
+    id: 'tab-parking', title: 'こけこけのタブの預かり所', kind: 'Chrome拡張', thumb: 'tab-parking', status: 'published',
+    headlineJa: '作業中のブラウザ環境を、まとめて保存・復元。',
+    summaryJa: 'タブセットの保存、検索、復元',
+    currentFeaturesJa: ['開いているタブをセットとして保存', '保存したセットを検索して復元', '端末内保存が基本'],
+    businessApplicationsJa: ['調査・見積もり作業ごとのブラウザ環境の管理', '社内の定型作業で使うページ群の呼び出し'],
+    screenshots: [1, 3, 4].map(i => ({ src: `/images/mossu-tab-parking/ja/screenshot-0${i}.jpg`, alt: `こけこけのタブの預かり所の画面 ${i}`, width: 1280, height: 800 })),
+    video: yt('webUY8GEiyw', 'MOSSU Tab Parking 紹介動画', '16 / 9'),
+    links: [{ label: '詳細ページ', href: '/ja/mossu-tab-parking/' }],
+  },
+  {
+    id: 'kuratabi', title: 'くら旅', kind: 'Webサービス', thumb: 'kuratabi', status: 'published',
+    headlineJa: '地域の体験を、検索・予約できるサービスに。',
+    summaryJa: '酒蔵体験の検索・予約サービス',
+    currentFeaturesJa: ['全国の酒蔵体験を探せる', '体験の予約への導線'],
+    businessApplicationsJa: ['複数の店舗・商品・サービスをまとめて探せる情報サイト', '施設・事業者の掲載と、検索から予約・問い合わせへの導線'],
+    screenshots: site('kuratabi', 'くら旅', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://osake.work/' }],
+  },
+  {
+    id: 'ohaka', title: 'おはかコンパス', kind: 'Webツール', thumb: 'ohaka-compass', status: 'published',
+    headlineJa: '質問に答えるだけで、必要な情報にたどり着く。',
+    summaryJa: '墓石の汚れ・掃除方法・費用目安の案内',
+    currentFeaturesJa: ['写真や質問から墓石の汚れの種類を整理', '掃除方法と費用の目安を案内', '登録不要・無料（業者紹介や予約は行わない）'],
+    businessApplicationsJa: ['顧客が質問に答えて最適な商品・サービスにたどり着く診断サイト', '問い合わせ前の自己解決を助ける案内ツール'],
+    screenshots: site('ohaka-compass', 'おはかコンパス', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://ohaka.jso.app/' }],
+  },
+  {
+    id: 'gazohub', title: 'GAZO Hub', kind: 'Webツール', thumb: 'gazohub', status: 'published',
+    headlineJa: '画像の加工を、ブラウザだけで完結。',
+    summaryJa: '画像の圧縮・変換・切抜き等',
+    currentFeaturesJa: ['圧縮・形式変換・トリミング・背景削除', '処理はブラウザ内で完結'],
+    businessApplicationsJa: ['商品写真のサイズ・形式の統一', 'ECやチラシ入稿前の画像準備の効率化'],
+    screenshots: site('gazohub', 'GAZO Hub', 640, 1536),
+    links: [{ label: '公式サイト', href: 'https://mjo.app/ja' }],
+  },
+  {
+    id: 'doga', title: 'DOGA Hub', kind: 'Webツール', thumb: 'doga', status: 'published',
+    headlineJa: '動画の変換・カットを、外部送信せずに。',
+    summaryJa: 'ブラウザ内の動画変換・カット・圧縮',
+    currentFeaturesJa: ['形式変換・カット・圧縮', 'ローカル処理でファイルを外部送信しない'],
+    businessApplicationsJa: ['店舗・営業用動画の簡易加工', 'SNS投稿用の動画素材の書き出し'],
+    screenshots: site('doga', 'DOGA Hub', 640, 1342),
+    links: [{ label: '公式サイト', href: 'https://doga.jso.app/ja' }],
+  },
+  {
+    id: 'vibe-mix', title: 'VIBE MIX LAB', kind: 'Webアプリ', thumb: 'vibe-mix', status: 'published',
+    headlineJa: '音声素材の処理を、ブラウザで自動化。',
+    summaryJa: '音源ミックス、BPM同期',
+    currentFeaturesJa: ['自分の曲やAI生成トラックをAuto DJミックス', 'BPM同期・ハーモニックミキシング・クロスフェード'],
+    businessApplicationsJa: ['店舗BGMやイベント用音源の編集', 'ブラウザ内での音声素材の加工・自動処理'],
+    screenshots: site('vibe-mix', 'VIBE MIX LAB', 640, 1215),
+    links: [{ label: '公式サイト', href: 'https://vibe-mix.jso.app/ja' }],
+  },
+  {
+    id: 'sayscan', title: 'SayScan', kind: 'iOSアプリ', thumb: 'sayscan', status: 'published',
+    headlineJa: '外国語の文字を、カメラで翻訳して発音。',
+    summaryJa: 'カメラ翻訳と発音',
+    currentFeaturesJa: ['メニューや標識をカメラで撮って翻訳', '発音をその場で確認'],
+    businessApplicationsJa: ['外国人のお客様への接客補助', '多言語での情報提供（業務に合わせた翻訳精度の検証は別途必要）'],
+    screenshots: app('sayscan', 'SayScan'),
+    links: [{ label: '公式サイト', href: 'https://sayscan.mjo.app/' }, { label: 'App Store', href: 'https://apps.apple.com/us/app/sayscan-translate-pronounce/id6747715474' }],
+  },
+  {
+    id: 'nomadcalc', title: 'NomadCalc', kind: 'iOSアプリ', thumb: 'nomadcalc', status: 'published',
+    headlineJa: '通貨換算を、オフラインでも素早く。',
+    summaryJa: '現在地に応じた通貨換算',
+    currentFeaturesJa: ['現在地に応じたレート表示', 'オフラインでも使える通貨換算'],
+    businessApplicationsJa: ['海外取引・出張時の費用試算', '外貨表示が必要な業務アプリの換算UI'],
+    screenshots: app('nomadcalc', 'NomadCalc'),
+    video: yt('UwZM5SweR8M', '海外旅行向け為替計算アプリ「NomadCalc」紹介動画'),
+    links: [{ label: '公式サイト', href: 'https://nomad-calc.mjo.app/' }, { label: 'App Store', href: 'https://apps.apple.com/us/app/nomadcalc-currency-converter/id6758569780' }],
+  },
+  {
+    id: 'nomadcalc-chrome', title: 'NomadCalc Chrome拡張', kind: 'Chrome拡張', thumb: 'nomadcalc-chrome', status: 'published',
+    headlineJa: 'Web上の価格を、手数料込みで換算。',
+    summaryJa: '価格を手数料・税・送料込みで換算',
+    currentFeaturesJa: ['ページ上の価格を選択して換算', '手数料・税・送料・カード手数料を加味', '右クリックやショートカットで操作'],
+    businessApplicationsJa: ['海外仕入れ・価格比較時の実費算出の補助', '社内ブラウザ作業に組み込む計算ツール'],
+    screenshots: site('nomadcalc-chrome', 'NomadCalc Chrome拡張', 640, 1600),
+    links: [{ label: 'Chrome Web Store', href: 'https://chromewebstore.google.com/detail/jamchabjmbgbopjliapdfmfbalnipldp' }],
+  },
+  {
+    id: 'travel-atm', title: 'Travel ATM Cost', kind: 'Webツール', thumb: 'travel-atm', status: 'published',
+    headlineJa: '複数条件の費用を、事前に比較する。',
+    summaryJa: 'ATM出金の手数料・為替・DCCの比較',
+    currentFeaturesJa: ['海外ATM出金の手数料・為替・DCCを含めた総コストを比較', '引き出す前に実費を試算'],
+    businessApplicationsJa: ['複数条件を含む料金・費用の比較シミュレーター', '見積もり前の概算ツール'],
+    screenshots: site('travel-atm', 'Travel ATM Cost', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://travel-atm-cost.jso.app/ja/' }],
+  },
+  {
+    id: 'mind-loop', title: 'Mind Loop Reset', kind: 'Webツール', thumb: 'mind-loop', status: 'published',
+    headlineJa: '1〜3分で、気持ちを切り替える。',
+    summaryJa: '呼吸・思考整理・仕事終了の切替',
+    currentFeaturesJa: ['呼吸法・グラウンディング・思考整理を1〜3分で', '仕事終了時の切り替えリセット', '登録不要で、入力内容は保存しない'],
+    businessApplicationsJa: ['従業員が短時間で休息・切り替えを行うツール', '社内のウェルビーイング施策のデジタル化'],
+    screenshots: site('mind-loop', 'Mind Loop Reset', 640, 1571),
+    links: [{ label: '公式サイト', href: 'https://mind.hhj.app/ja/' }],
+  },
+  {
+    id: 'mossu', title: 'こけこけ', kind: 'iOSアプリ', thumb: 'mossu', status: 'published',
+    headlineJa: '仕事から私生活へ、3分で切り替える。',
+    summaryJa: '瞑想タイマーと苔の育成',
+    currentFeaturesJa: ['仕事終わりの短い瞑想で区切りを作る', '積み重ねで苔の生き物が育つ'],
+    businessApplicationsJa: ['継続を促すゲーム要素（育成）の設計', '従業員の休息習慣づくりのツール'],
+    screenshots: app('mossu', 'こけこけ'),
+    video: yt('pxI4InV8Lak', '「こけこけ」アプリの紹介'),
+    links: [{ label: '公式サイト', href: 'https://mossu.jso.app/ja/' }],
+  },
+  {
+    id: 'lofi-window', title: 'LOFI WINDOW', kind: 'Webアプリ', thumb: 'lofi-window', status: 'published',
+    headlineJa: '集中と休息のための、デジタルな窓。',
+    summaryJa: 'ライブ映像と音楽による集中環境',
+    currentFeaturesJa: ['世界各地のライブシティカメラを表示', 'Lo-fi音楽とともに集中・リラックス'],
+    businessApplicationsJa: ['店舗・待合室のサイネージ演出', 'オフィスの集中・休息環境のデジタル体験'],
+    screenshots: site('lofi-window', 'LOFI WINDOW', 640, 400),
+    video: yt('631BQOfRg1U', '「LOFI WINDOW」アプデ版紹介動画', '16 / 9'),
+    links: [{ label: '公式サイト', href: 'https://lofi-window.jso.app/ja' }],
+  },
+  {
+    id: 'seidoku', title: '静読', kind: 'Webアプリ（PWA）', thumb: 'seidoku', status: 'published',
+    headlineJa: '通知も広告もない、静かな読書環境。',
+    summaryJa: '青空文庫をオフラインで読めるPWA',
+    currentFeaturesJa: ['青空文庫をオフラインで読める読書PWA', 'アカウント・広告・おすすめフィードなし'],
+    businessApplicationsJa: ['社内マニュアルを集中して読めるオフライン閲覧アプリ', 'PWAによるインストール不要の業務アプリ'],
+    screenshots: site('seidoku', '静読', 640, 1198),
+    video: yt('H1BN1Xkm1wI', '静読 SEIDOKU 紹介動画'),
+    links: [{ label: '公式サイト', href: 'https://seidoku.jso.app/' }],
+  },
+];
+
+// Folder tints: colourful but translucent (glass folder).
+export const categories = [
+  { id: 'information', titleJa: '情報管理・検索', descriptionJa: '必要な情報をすぐ探せる仕組み', color: '#3b82f6', color2: '#1e3a8a',
+    projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
+  { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
+    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
+  { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
+    projectIds: ['kuratabi', 'ohaka'], coverProjectIds: ['kuratabi', 'ohaka'] },
+  { id: 'content', titleJa: '販促・コンテンツ制作', descriptionJa: '画像や動画の制作・加工を効率化', color: '#ec4899', color2: '#831843',
+    projectIds: ['gazohub', 'doga', 'vibe-mix'], coverProjectIds: ['gazohub', 'doga', 'vibe-mix'] },
+  { id: 'global', titleJa: '多言語・海外対応', descriptionJa: '言葉・通貨・費用の障壁を減らす', color: '#8b5cf6', color2: '#3b0764',
+    projectIds: ['sayscan', 'nomadcalc', 'travel-atm', 'nomadcalc-chrome'], coverProjectIds: ['sayscan', 'nomadcalc', 'travel-atm'] },
+  { id: 'wellbeing', titleJa: '働き方・ウェルビーイング', descriptionJa: '習慣・集中・休息のための仕組み', color: '#14b8a6', color2: '#134e4a',
+    projectIds: ['mind-loop', 'kasane', 'mossu', 'lofi-window', 'seidoku'], coverProjectIds: ['mind-loop', 'mossu', 'kasane'] },
+];
+
+export const DEFAULT_CATEGORY = 'operations';
+
+// Public contact routes that already appear on the site. No email address is
+// published on the portfolio, so X (DM) is the primary route.
+export const contact = {
+  primary: { label: 'X（@akifumiweb）で相談する', href: 'https://x.com/akifumiweb' },
+  others: [
+    { label: 'GitHub', href: 'https://github.com/a-kifumi' },
+    { label: 'App Store 開発者ページ', href: 'https://apps.apple.com/us/developer/akifumi-yoshimura/id1819749795' },
+    { label: 'YouTube（アプリ紹介動画）', href: 'https://www.youtube.com/@akifumi_ai' },
+  ],
+  canonical: 'https://a-kifumi.github.io/business/',
+};
+
+export const projectById = Object.fromEntries(projects.map(p => [p.id, p]));

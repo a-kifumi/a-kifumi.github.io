@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>akifumi — 事業課題別の開発実績（法人・事業者の方へ）</title>
+  <meta name="description" content="個人で企画・開発・運営しているiOSアプリとWebツールを、情報管理・業務効率化・集客などの事業課題別に紹介しています。業務に合わせたソフトウェア開発のご相談はこちらから。">
+  <link rel="canonical" href="https://a-kifumi.github.io/business/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="akifumi — Business Solutions">
+  <meta property="og:description" content="事業の課題を、ソフトウェアで解決する。個人開発の実績を事業課題別に紹介しています。">
+  <meta property="og:url" content="https://a-kifumi.github.io/business/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@akifumiweb">
+  <meta name="theme-color" content="#f4f5f5">
+  <link rel="preload" href="/business/assets/thumbs/houji-tool.webp" as="image">
+  <link rel="stylesheet" href="/business/business.css">
+  <script type="module" src="/business/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">本文へ移動</a>
+
+  <header class="bz-head">
+    <a class="brand" href="/" aria-label="akifumi ポートフォリオのトップへ">akifumi</a>
+    <nav class="head-nav" aria-label="ページ内">
+      <a href="#view=list" data-nav="list">一覧</a>
+      <a href="#view=contact" data-nav="contact">相談</a>
+    </nav>
+  </header>
+
+  <main id="main" class="home" tabindex="-1">
+    <section class="intro" aria-labelledby="home-title">
+      <p class="eyebrow">AKIFUMI — BUSINESS SOLUTIONS</p>
+      <h1 id="home-title">事業の課題を、<br class="br-sp">ソフトウェアで解決する。</h1>
+      <p class="sub">業務効率化から販路開拓まで。<br class="br-sp">企画・設計・開発・運用を一貫して。</p>
+    </section>
+
+    <section class="browser" aria-label="事業課題のフォルダ">
+      <div class="carousel" id="carousel" role="group" aria-roledescription="カルーセル" aria-label="事業課題を選択">
+        <div class="track" id="track"></div>
+      </div>
+      <div class="pager">
+        <button class="arrow prev" id="prev" type="button" aria-label="前の課題"><span aria-hidden="true">‹</span></button>
+        <span class="pager-mid"><span id="pager-dots" class="dots" aria-hidden="true"></span><span id="pager-num" class="num" aria-live="polite"></span></span>
+        <button class="arrow next" id="next" type="button" aria-label="次の課題"><span aria-hidden="true">›</span></button>
+      </div>
+      <p class="hint">左右にスワイプして、事業課題を選択<span class="hint-sub">（矢印ボタン・キーボードの ← → も使えます）</span></p>
+      <div class="focus-card" id="focus-card" aria-live="polite"></div>
+    </section>
+
+    <section class="cta" aria-label="ご相談">
+      <a class="btn primary" href="#view=contact" data-nav="contact">開発のご相談</a>
+      <a class="btn ghost" href="#view=list" data-nav="list">すべての実績を見る</a>
+      <p class="note">個人で企画・開発・運営しているプロダクトを、事業課題別に紹介しています。</p>
+    </section>
+
+    <noscript>
+      <p class="noscript">このページの操作にはJavaScriptが必要です。製品一覧は <a href="/ja/">こちら</a> からご覧いただけます。</p>
+    </noscript>
+  </main>
+
+  <!-- B. Opened folder (category) -->
+  <section class="panel" id="panel-category" aria-labelledby="cat-title" hidden>
+    <div class="panel-inner">
+      <div class="panel-head">
+        <a class="back" href="#" data-close="category"><span aria-hidden="true">‹</span> 戻る</a>
+        <span class="crumb">事業課題</span>
+      </div>
+      <div class="cat-hero">
+        <span class="cat-chip" id="cat-chip" aria-hidden="true"></span>
+        <h2 id="cat-title" tabindex="-1"></h2>
+        <p id="cat-desc" class="cat-desc"></p>
+      </div>
+      <ul class="cards" id="cat-cards"></ul>
+      <p class="panel-foot">掲載しているのは自社プロダクトの開発実績です。企業への導入事例ではありません。</p>
+    </div>
+  </section>
+
+  <!-- D. All projects -->
+  <section class="panel" id="panel-list" aria-labelledby="list-title" hidden>
+    <div class="panel-inner">
+      <div class="panel-head">
+        <a class="back" href="#" data-close="list"><span aria-hidden="true">‹</span> 戻る</a>
+      </div>
+      <h2 id="list-title" tabindex="-1">すべての実績</h2>
+      <p class="list-sub" id="list-sub"></p>
+      <div class="filters" id="filters" role="group" aria-label="課題で絞り込み"></div>
+      <ul class="rows" id="list-rows"></ul>
+    </div>
+  </section>
+
+  <!-- E. Contact -->
+  <section class="panel" id="panel-contact" aria-labelledby="contact-title" hidden>
+    <div class="panel-inner narrow">
+      <div class="panel-head">
+        <a class="back" href="#" data-close="contact"><span aria-hidden="true">‹</span> 戻る</a>
+      </div>
+      <h2 id="contact-title" tabindex="-1">こんな課題があれば、ご相談ください。</h2>
+      <ul class="checks">
+        <li>紙やExcelでの繰り返し作業を減らしたい</li>
+        <li>社内の情報や資料をすぐ探せるようにしたい</li>
+        <li>見積もり・予約・問い合わせの対応を効率化したい</li>
+        <li>商品や店舗の情報を、わかりやすく発信したい</li>
+        <li>既存のサービスでは自社の業務に合わない</li>
+      </ul>
+      <ol class="steps" aria-label="進め方">
+        <li><b>課題の整理</b><span>今の業務と困りごとを伺います</span></li>
+        <li><b>小規模な試作</b><span>まず小さく形にして確かめます</span></li>
+        <li><b>必要に応じて本開発</b><span>運用まで見据えて開発します</span></li>
+      </ol>
+      <div class="contact-actions" id="contact-actions"></div>
+      <div class="share-box">
+        <p class="share-label">このページを共有</p>
+        <p class="share-url" id="share-url">https://a-kifumi.github.io/business/</p>
+        <div class="share-btns">
+          <button type="button" class="btn small" data-share="site">共有</button>
+          <button type="button" class="btn small ghost" data-copy="site">URLをコピー</button>
+        </div>
+      </div>
+      <p class="panel-foot">個人で開発・運営しています。費用・納期は内容を伺ってからのご案内になります。</p>
+    </div>
+  </section>
+
+  <!-- C. Project detail -->
+  <dialog class="detail" id="detail" aria-labelledby="d-title">
+    <div class="detail-inner">
+      <div class="detail-bar">
+        <span class="grab" aria-hidden="true"></span>
+        <button type="button" class="close" id="detail-close" aria-label="閉じる">閉じる</button>
+      </div>
+      <div class="detail-body" id="detail-body"></div>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="close" aria-label="拡大表示を閉じる">閉じる</button>
+    <img alt="" id="lightbox-img">
+  </div>
+
+  <!-- Bottom pill bar -->
+  <nav class="dock" aria-label="主要な操作">
+    <a class="dock-btn" href="#view=list" data-nav="list"><span class="ic" aria-hidden="true">☰</span>一覧</a>
+    <button type="button" class="dock-url" data-copy="current" aria-label="このページのURLをコピー"><span id="dock-url">a-kifumi.github.io/business</span></button>
+    <a class="dock-btn accent" href="#view=contact" data-nav="contact">相談<span class="ic" aria-hidden="true">→</span></a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
