@@ -258,11 +258,9 @@ const projects = [
 
 // Folder tints: colourful but translucent (glass folder).
 const categories = [
-  { id: 'information', titleJa: '情報管理・検索', descriptionJa: '必要な情報をすぐ探せる仕組み', color: '#3b82f6', color2: '#1e3a8a',
-    projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
     projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
-  { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#84cc16', color2: '#3f6212',
+  { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#06b6d4', color2: '#155e75',
     projectIds: ['agrilens', 'onvault', 'seidoku', 'bookleaf'], coverProjectIds: ['agrilens', 'onvault', 'seidoku'] },
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
     projectIds: ['kuratabi', 'ohaka'], coverProjectIds: ['kuratabi', 'ohaka'] },
@@ -272,6 +270,8 @@ const categories = [
     projectIds: ['sayscan', 'nomadcalc', 'travel-atm', 'nomadcalc-chrome'], coverProjectIds: ['sayscan', 'nomadcalc', 'travel-atm'] },
   { id: 'wellbeing', titleJa: '働き方・ウェルビーイング', descriptionJa: '習慣・集中・休息のための仕組み', color: '#14b8a6', color2: '#134e4a',
     projectIds: ['mossu', 'kasane', 'lofi-window', 'seidoku'], coverProjectIds: ['mossu', 'kasane', 'lofi-window'] },
+  { id: 'information', titleJa: '情報管理・検索', descriptionJa: '必要な情報をすぐ探せる仕組み', color: '#3b82f6', color2: '#1e3a8a',
+    projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
 ];
 
 const DEFAULT_CATEGORY = 'operations';

@@ -21,7 +21,7 @@ test('project ids are unique', () => {
 });
 
 test('category order matches the spec and the default exists', () => {
-  assert.deepEqual([...categories.map(c => c.id)], ['information', 'operations', 'ai', 'sales', 'content', 'global', 'wellbeing']);
+  assert.deepEqual([...categories.map(c => c.id)], ['operations', 'ai', 'sales', 'content', 'global', 'wellbeing', 'information']);
   assert.ok(categories.some(c => c.id === DEFAULT_CATEGORY));
 });
 
