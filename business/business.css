@@ -74,7 +74,7 @@ img { max-width: 100%; display: block; }
 .browser { position: relative; margin-top: clamp(18px, 5vh, 48px); }
 .carousel {
   position: relative;
-  height: calc(var(--fw) * 0.78 + 96px);
+  height: calc(var(--fw) * 1.2 + 60px);   /* room for the sheets fanning up (hover / opening) */
   touch-action: pan-y;               /* vertical scroll stays native */
   user-select: none; -webkit-user-select: none;
   overflow: hidden;
@@ -175,11 +175,11 @@ body:not(.kbd) .folder-btn:focus-visible, body:not(.kbd) .detail h2:focus-visibl
   .slot.is-center .folder-btn:hover .folder { transform: translateY(-4px); }
   .slot.is-center .folder-btn:hover .sheet:nth-child(2) { transform: translateY(-38%); }
 }
-.folder.opening { transform: translateY(-10px) scale(1.04); }
+.folder.opening { transform: translateY(-6px) scale(1.04); }
 .folder.opening .front { transform: perspective(500px) rotateX(-28deg) translateY(4%); }
-.folder.opening .sheet:nth-child(1) { transform: translateY(-46%) rotate(-16deg) translateX(-14%); }
-.folder.opening .sheet:nth-child(2) { transform: translateY(-62%) scale(1.06); }
-.folder.opening .sheet:nth-child(3) { transform: translateY(-48%) rotate(15deg) translateX(14%); }
+.folder.opening .sheet:nth-child(1) { transform: translateY(-36%) rotate(-16deg) translateX(-14%); }
+.folder.opening .sheet:nth-child(2) { transform: translateY(-48%) scale(1.04); }
+.folder.opening .sheet:nth-child(3) { transform: translateY(-38%) rotate(15deg) translateX(14%); }
 
 /* ---------------------------------------------------------------- arrows / pager */
 .arrow {
