@@ -488,3 +488,4 @@ body:has(.detail[open]) .dock { display: none; }
 
 .mail-note { text-align: center; font-size: 12.5px; color: var(--sub); margin: 4px 0 0; }
 .mail-addr { font-weight: 600; color: var(--ink); user-select: all; }
+.d-actions:has(> .btn:only-child) { grid-template-columns: 1fr; }

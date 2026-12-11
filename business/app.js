@@ -8,6 +8,11 @@ const thumb = p => `assets/thumbs/${p.thumb}.webp`;
 const catById = Object.fromEntries(categories.map(c => [c.id, c]));
 const known = { categoryIds: categories.map(c => c.id), projectIds: projects.map(p => p.id) };
 const catsOf = id => categories.filter(c => c.projectIds.includes(id));
+const STATUS = {
+  published: { label: '公開中', cls: 'ok', eyebrow: '業界特化型プロダクトの開発実績' },
+  upcoming: { label: '公開準備中', cls: 'proto', eyebrow: '開発実績（公開準備中）' },
+  prototype: { label: '参考試作', cls: 'proto', eyebrow: '参考試作（技術検証）' },
+};
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isExternal = href => /^https?:/.test(href);
 
@@ -174,7 +179,7 @@ function renderCategory(id) {
         <span class="meta">
           <span class="t">${esc(p.title)}</span>
           <span class="d">${esc(p.capabilityJa || p.summaryJa)}</span>
-          <span class="badges"><span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></span>
+          <span class="badges"><span class="badge ${STATUS[p.status].cls}">${STATUS[p.status].label}</span><span class="badge">${esc(p.kind)}</span></span>
         </span>
       </a></li>`;
   }).join('');
@@ -183,7 +188,7 @@ function renderCategory(id) {
 /* ================================================================ list */
 let listFilter = 'all';
 function renderList() {
-  $('#list-sub').textContent = `${projects.filter(p => p.status === 'published').length}件の公開中プロダクトと${projects.filter(p => p.status !== 'published').length}件の参考試作（事業課題ごとに重複して掲載しているものがあります）`;
+  $('#list-sub').textContent = `${projects.length}件（公開中 ${projects.filter(p => p.status === 'published').length}件・公開準備中や参考試作を含む。事業課題ごとに重複して掲載しているものがあります）`;
   $('#filters').innerHTML = [`<button type="button" data-filter="all" aria-pressed="${listFilter === 'all'}">すべて</button>`]
     .concat(categories.map(c => `<button type="button" data-filter="${c.id}" style="--c:${c.color}" aria-pressed="${listFilter === c.id}"><i></i>${esc(c.titleJa)}</button>`)).join('');
   const items = listFilter === 'all' ? projects : catById[listFilter].projectIds.map(id => projectById[id]);
@@ -234,8 +239,8 @@ function renderDetail(pid, ctxCat) {
       <small>再生するとYouTube（youtube-nocookie.com）から読み込みます</small></div>` : '';
   $('#detail-body').innerHTML = `
     <div class="d-kicker">${cats.map(k => `<a class="cat" style="--c:${k.color}" href="${toHash({ category: k.id })}" data-cat-link="${k.id}">${esc(k.titleJa)}</a>`).join('')}
-      <span class="badge ${p.status === 'published' ? 'ok' : 'proto'}">${p.status === 'published' ? '公開中' : '参考試作'}</span><span class="badge">${esc(p.kind)}</span></div>
-    <p class="d-eyebrow">${p.status === 'published' ? '業界特化型プロダクトの開発実績' : '参考試作（技術検証）'}</p>
+      <span class="badge ${STATUS[p.status].cls}">${STATUS[p.status].label}</span><span class="badge">${esc(p.kind)}</span></div>
+    <p class="d-eyebrow">${STATUS[p.status].eyebrow}</p>
     <h2 id="d-title" tabindex="-1">${esc(p.title)}</h2>
     <p class="d-head">${esc(p.headlineJa)}</p>
     ${p.statusNoteJa ? `<p class="d-note">${esc(p.statusNoteJa)}</p>` : ''}
@@ -254,7 +259,7 @@ function renderDetail(pid, ctxCat) {
     ${p.tagsJa ? `<p class="d-tags">${p.tagsJa.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
     ${p.technologyJa ? `<details class="d-tech"><summary>技術の要点</summary><ul>${p.technologyJa.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     <div class="d-actions">
-      <a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>
+      ${primary ? `<a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>` : ''}
       <a class="btn" href="#view=contact" data-nav="contact">この技術で共同開発を相談する</a>
     </div>
     <p class="d-disclaimer">自社開発実績です。企業への導入効果を示す事例ではありません。</p>
