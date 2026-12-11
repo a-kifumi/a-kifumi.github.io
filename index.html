@@ -308,7 +308,7 @@ document.documentElement.lang = window.__lang;
   <p class="kicker">FIELD CATALOGUE — No. 2026.12</p>
   <h1>akifumi<small data-i18n="tagline">作ってきたものの保管庫</small></h1>
   <p class="lead" data-i18n="lead">個人で企画・開発・運営してきたアプリとサイトを、ひとつずつ物体にしました。カーソルを合わせると、その道具が色を取り戻して中身を見せます。</p>
-  <p class="listlink"><a id="listlink" href="/ja/" data-i18n="listlink">一覧ページで見る →</a></p>
+  <p class="listlink"><a id="listlink" href="/ja/" data-i18n="listlink">一覧ページで見る →</a><br><a href="/business/" hreflang="ja" data-i18n="bizlink">法人・事業者の方へ →</a></p>
 </header>
 <div class="hud tr legend">
   <div class="langsw" role="group" aria-label="Language"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="en">EN</button></div>
@@ -432,12 +432,12 @@ PROJECTS.forEach(p => { p.ja = { name: p.name, sub: p.sub, desc: p.desc, url: p.
 const UI = {
   ja: { title: 'akifumi — 作ってきたものの保管庫', tagline: '作ってきたものの保管庫',
     lead: '個人で企画・開発・運営してきたアプリとサイトを、ひとつずつ物体にしました。カーソルを合わせると、その道具が色を取り戻して中身を見せます。',
-    listlink: '一覧ページで見る →', list: '/ja/', hint: 'DRAG ─ 視点を回す　WHEEL ─ 寄る / 引く　CLICK ─ 開く',
+    listlink: '一覧ページで見る →', bizlink: '法人・事業者の方へ →', list: '/ja/', hint: 'DRAG ─ 視点を回す　WHEEL ─ 寄る / 引く　CLICK ─ 開く',
     myst: 'はてなボックス — ランダムに 1 つ', open: { app: '公式サイトを開く', ext: '詳しく見る', web: 'サイトを開く' },
     altApp: n => `${n} の App Store スクリーンショット`, altSite: n => `${n} の画面` },
   en: { title: 'akifumi — An archive of things I made', tagline: 'An archive of things I made',
     lead: 'Apps and sites I plan, build, and run on my own, each turned into an object. Hover one and it regains its color and shows what is inside.',
-    listlink: 'View as a list →', list: '/list/', hint: 'DRAG ─ rotate　WHEEL ─ zoom　CLICK ─ open',
+    listlink: 'View as a list →', bizlink: 'For businesses (Japanese) →', list: '/list/', hint: 'DRAG ─ rotate　WHEEL ─ zoom　CLICK ─ open',
     myst: 'Mystery box — picks one at random', open: { app: 'Official site', ext: 'Learn more', web: 'Open site' },
     altApp: n => `${n} App Store screenshot`, altSite: n => `${n} screenshot` },
 };
