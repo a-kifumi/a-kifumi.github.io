@@ -204,7 +204,8 @@ $('#filters').addEventListener('click', e => {
 /* ================================================================ contact */
 function contactHTML() {
   return `
-    <a class="btn" href="${contact.primary.href}" target="_blank" rel="noopener">${esc(contact.primary.label)}</a>
+    <a class="btn" href="${esc(contact.primary.href)}">${esc(contact.primary.label)}</a>
+    <p class="mail-note">メールアプリが開かない場合は <span class="mail-addr">${esc(contact.primary.email)}</span> 宛にお送りください。</p>
     <p class="others">${contact.others.map(o => `<a href="${o.href}" target="_blank" rel="noopener">${esc(o.label)}</a>`).join('')}</p>`;
 }
 function renderContact() {

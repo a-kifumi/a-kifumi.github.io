@@ -48,7 +48,7 @@ test('features and business applications are separate and non-empty; links are r
     assert.ok(['published', 'prototype'].includes(p.status));
     assert.ok(p.capabilityJa && p.domainJa && p.transferJa?.length, `proof fields missing: ${p.id}`);
   }
-  assert.match(contact.primary.href, /^https:\/\//);
+  assert.match(contact.primary.href, /^mailto:info@mjo\.app/);
 });
 
 test('all referenced images exist with alt text and size', () => {

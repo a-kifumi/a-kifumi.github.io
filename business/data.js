@@ -303,14 +303,12 @@ const categories = [
 
 const DEFAULT_CATEGORY = 'operations';
 
-// Public contact routes that already appear on the site. No email address is
-// published on the portfolio, so X (DM) is the primary route.
+// Contact: consultation by email (info@mjo.app, confirmed by the owner).
 const contact = {
-  primary: { label: 'X（@akifumiweb）のDMで相談する', href: 'https://x.com/akifumiweb' },
+  primary: { label: 'info@mjo.app へ相談する', href: 'mailto:info@mjo.app?subject=' + encodeURIComponent('業務改善の共同開発について'), email: 'info@mjo.app' },
   others: [
     { label: 'GitHub', href: 'https://github.com/a-kifumi' },
     { label: 'App Store 開発者ページ', href: 'https://apps.apple.com/us/developer/akifumi-yoshimura/id1819749795' },
-    { label: 'YouTube（アプリ紹介動画）', href: 'https://www.youtube.com/@akifumi_ai' },
   ],
   canonical: 'https://a-kifumi.github.io/business/',
   brand: 'FIELD DX',
