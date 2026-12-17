@@ -2,9 +2,10 @@
 // Business catalog data (classic script: works from file:// and GitHub Pages).
 // - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11),
 //   except AgriLens: a hackathon MVP (status 'prototype'), verified from its public repo,
-//   the owner's Zenn article and demo video, and Revisit. / Seihon (status 'prototype',
-//   added 2026-12-17 at the owner's request): Revisit. is pre-release (mock-data screens,
-//   no public URL); Seihon's LP is public but the service has not launched yet.
+//   the owner's Zenn article and demo video; Revisit. (status 'prototype': pre-release,
+//   mock-data screens, no public URL) and Seihon (status 'upcoming': LP public, service not
+//   launched yet), both added 2026-12-17 at the owner's request; and Routrait (published on
+//   the App Store 2026-12-17).
 //   Mind Loop Reset is intentionally left out of this page (owner's request).
 // - currentFeaturesJa = what the published product does today.
 // - businessApplicationsJa = proposals only (not deployments). Never add metrics,
@@ -18,6 +19,32 @@ const site = (dir, alt, width, height) => [{ src: `${IMG}${dir}/site.jpg`, alt: 
 const yt = (id, title, aspect = '9 / 16') => ({ youtubeId: id, title, aspect });
 
 const projects = [
+  {
+    id: 'routrait', title: 'Routrait', kind: 'iOSアプリ', thumb: 'routrait', status: 'published',
+    headlineJa: '毎日の移動記録を、続けたくなる形に。',
+    summaryJa: '歩いた軌跡を自動で記録し、育つ絵画にするアプリ',
+    currentFeaturesJa: [
+      'GPSで歩いた軌跡を記録（手動・自動記録、一時停止・再開、バックグラウンド対応）',
+      '地図上で歩いた軌跡や訪れた頻度を確認',
+      '歩いた軌跡が毎日少しずつ育つ絵画になり、画風を選べる',
+      'ウィジェットで育てている絵画を表示',
+      'GPXの入出力、端末内での画像生成とローカル保存',
+    ],
+    businessApplicationsJa: [
+      '巡回・点検・配送ルートの自動記録と、訪問漏れの見える化',
+      '営業や現場スタッフの移動実績を、日報に手入力せず残す仕組み',
+      '歩数や散歩を楽しく続けられる、従業員向けの健康づくり施策',
+      '位置情報は端末内保存を基本にし、共有範囲は業務に合わせて設計（運用ルールの合意が前提）',
+    ],
+    technologyJa: ['iOSネイティブ（SwiftUI）', 'Core Location / Core Motion による記録', 'WidgetKit、GRDB（SQLite）'],
+    screenshots: [
+      { src: 'assets/projects/routrait/app-1.webp', alt: 'Routraitの画面。歩いた軌跡が額装された絵画になっている', width: 460, height: 999 },
+      { src: 'assets/projects/routrait/app-2.webp', alt: 'Routraitの自動記録の画面。歩いた距離や日数と育っている絵画', width: 460, height: 999 },
+      { src: 'assets/projects/routrait/app-3.webp', alt: 'Routraitの地図画面。歩いた軌跡を地図上で確認できる', width: 460, height: 999 },
+      { src: 'assets/projects/routrait/app-4.webp', alt: 'Routraitの画廊画面。歩いた日々の絵画が並ぶ', width: 460, height: 999 },
+    ],
+    links: [{ label: 'App Store', href: 'https://apps.apple.com/ja/app/routrait-walking-route-art/id6842532239' }],
+  },
   {
     id: 'agrilens', title: 'AgriLens', kind: 'Webアプリ（試作）', thumb: 'agrilens', status: 'prototype',
     headlineJa: '衛星データとAIで、ベテランの勘を誰にでも。',
@@ -122,7 +149,7 @@ const projects = [
     links: [],
   },
   {
-    id: 'seihon', title: 'Seihon', kind: 'Webサービス（準備中）', thumb: 'seihon', status: 'prototype',
+    id: 'seihon', title: 'Seihon', kind: 'Webサービス', thumb: 'seihon', status: 'upcoming',
     headlineJa: '書きためた記事や動画を、出版できる一冊に。',
     summaryJa: 'ブログやYouTubeから、Kindle本の原稿と表紙を作成',
     statusNoteJa: 'サービス開始に向けて準備中です。紹介サイトは公開しています。',
@@ -335,6 +362,7 @@ const PROOF = {
   'travel-atm': { domainJa: '海外での出金', capabilityJa: '複数条件の費用比較', transferJa: ['料金シミュレーター', '概算見積もり'], tagsJa: ['比較シミュレーション', '計算ロジック'] },
   'mossu': { domainJa: '休息・メンタルケア', capabilityJa: '継続を促すゲーム要素の設計', transferJa: ['習慣化支援', '従業員向けツール'], tagsJa: ['育成ゲーム', 'モバイル'] },
   'lofi-window': { domainJa: '集中・リラックス', capabilityJa: 'ライブ映像と音楽の組み合わせ', transferJa: ['店舗サイネージ', '待合室の演出'], tagsJa: ['ライブ映像', 'Webアプリ'] },
+  'routrait': { domainJa: '移動・歩行の記録', capabilityJa: '位置情報の自動記録と、続けたくなる体験設計', transferJa: ['移動記録', '訪問頻度の可視化', '習慣化支援'], tagsJa: ['GPS', '自動記録', 'ジェネラティブアート', 'モバイル'] },
   'revisit': { domainJa: '設備販売・保守の営業', capabilityJa: '営業機会の発掘と訪問計画の自動化', transferJa: ['訪問計画', 'ルート最適化', '期限管理'], tagsJa: ['ルート最適化', '地図', '業務SaaS', 'PWA'] },
   'seihon': { domainJa: '個人出版・電子書籍', capabilityJa: '散らばった発信を、決まった形式の成果物に変換', transferJa: ['文書生成', '資料の再構成', 'ファイル書き出し'], tagsJa: ['生成AI', 'EPUB', '文書の自動生成'] },
   'seidoku': { domainJa: '読書・音声', capabilityJa: '端末内で動く音声読み上げ', transferJa: ['マニュアル読み上げ', '音声ガイド'], tagsJa: ['音声合成', 'オンデバイスAI', 'PWA'] },
@@ -344,7 +372,7 @@ for (const p of projects) Object.assign(p, PROOF[p.id] || {});
 // Folder tints: colourful but translucent (glass folder).
 const categories = [
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
-    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app', 'revisit', 'seihon'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
+    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app', 'routrait', 'revisit', 'seihon'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
   { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#06b6d4', color2: '#155e75',
     projectIds: ['agrilens', 'onvault', 'seidoku', 'bookleaf'], coverProjectIds: ['agrilens', 'onvault', 'seidoku'] },
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
@@ -354,21 +382,19 @@ const categories = [
   { id: 'global', titleJa: '多言語・海外対応', descriptionJa: '言葉・通貨・費用の障壁を減らす', color: '#8b5cf6', color2: '#3b0764',
     projectIds: ['sayscan', 'nomadcalc', 'travel-atm', 'nomadcalc-chrome'], coverProjectIds: ['sayscan', 'nomadcalc', 'travel-atm'] },
   { id: 'wellbeing', titleJa: '働き方・ウェルビーイング', descriptionJa: '習慣・集中・休息のための仕組み', color: '#14b8a6', color2: '#134e4a',
-    projectIds: ['mossu', 'kasane', 'lofi-window', 'seidoku'], coverProjectIds: ['mossu', 'kasane', 'lofi-window'] },
+    projectIds: ['routrait', 'mossu', 'kasane', 'lofi-window', 'seidoku'], coverProjectIds: ['routrait', 'mossu', 'kasane'] },
   { id: 'information', titleJa: '情報管理・検索', descriptionJa: '必要な情報をすぐ探せる仕組み', color: '#3b82f6', color2: '#1e3a8a',
     projectIds: ['onvault', 'hanrei', 'bookleaf', 'tab-parking'], coverProjectIds: ['onvault', 'hanrei', 'bookleaf'] },
 ];
 
 const DEFAULT_CATEGORY = 'operations';
 
-// Public contact routes that already appear on the site. No email address is
-// published on the portfolio, so X (DM) is the primary route.
+// Contact: consultation by email (info@mjo.app, confirmed by the owner).
 const contact = {
-  primary: { label: 'X（@akifumiweb）のDMで相談する', href: 'https://x.com/akifumiweb' },
+  primary: { label: 'info@mjo.app へ相談する', href: 'mailto:info@mjo.app?subject=' + encodeURIComponent('業務改善の共同開発について'), email: 'info@mjo.app' },
   others: [
     { label: 'GitHub', href: 'https://github.com/a-kifumi' },
     { label: 'App Store 開発者ページ', href: 'https://apps.apple.com/us/developer/akifumi-yoshimura/id1819749795' },
-    { label: 'YouTube（アプリ紹介動画）', href: 'https://www.youtube.com/@akifumi_ai' },
   ],
   canonical: 'https://a-kifumi.github.io/business/',
   brand: 'FIELD DX',
