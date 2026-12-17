@@ -38,5 +38,6 @@ node --test business/tests/catalog.test.mjs
    },
    ```
 5. テストを実行する。
+6. `index.html` の `?v=` を更新する（GitHub Pages は10分キャッシュするため、上げないと古い data.js / app.js が表示され続ける）。
 
 数値実績・顧客名・導入事例は根拠がない限り載せないでください。「企業向けに応用できること」は提案例として表示されます。
