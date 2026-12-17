@@ -253,7 +253,7 @@ function renderDetail(pid, ctxCat) {
     ${p.tagsJa ? `<p class="d-tags">${p.tagsJa.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
     ${p.technologyJa ? `<details class="d-tech"><summary>技術の要点</summary><ul>${p.technologyJa.map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     <div class="d-actions">
-      <a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>
+      ${primary ? `<a class="btn ghost" href="${esc(primary.href)}" ${isExternal(primary.href) ? 'target="_blank" rel="noopener"' : ''}>${p.status === 'published' ? '実物を見る' : '詳しく見る'}（${esc(primary.label)}）</a>` : ''}
       <a class="btn" href="#view=contact" data-nav="contact">この技術で共同開発を相談する</a>
     </div>
     <p class="d-disclaimer">自社開発実績です。企業への導入効果を示す事例ではありません。</p>

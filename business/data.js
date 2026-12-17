@@ -2,7 +2,9 @@
 // Business catalog data (classic script: works from file:// and GitHub Pages).
 // - Every product here is already listed on /ja/ or the 3D top page (verified 2026-12-11),
 //   except AgriLens: a hackathon MVP (status 'prototype'), verified from its public repo,
-//   the owner's Zenn article and demo video.
+//   the owner's Zenn article and demo video, and Revisit. / Seihon (status 'prototype',
+//   added 2026-12-17 at the owner's request): Revisit. is pre-release (mock-data screens,
+//   no public URL); Seihon's LP is public but the service has not launched yet.
 //   Mind Loop Reset is intentionally left out of this page (owner's request).
 // - currentFeaturesJa = what the published product does today.
 // - businessApplicationsJa = proposals only (not deployments). Never add metrics,
@@ -88,6 +90,60 @@ const projects = [
     screenshots: app('kasane', 'KASANE'),
     video: yt('Y4_GtPUDpgo', '習慣系マルチタイマーアプリ「KASANE」紹介動画'),
     links: [{ label: '公式サイト', href: 'https://kasane-lp.akifumi.workers.dev/' }, { label: 'App Store', href: 'https://apps.apple.com/jp/app/kasane-habit-multi-timer/id6772861577' }],
+  },
+  {
+    id: 'revisit', title: 'Revisit.', kind: 'Webアプリ（開発中）', thumb: 'revisit', status: 'prototype',
+    headlineJa: '顧客台帳から、今日まわる訪問先と順路をつくる。',
+    summaryJa: '設備保守会社向けのルート営業計画',
+    statusNoteJa: '設備販売・保守会社向けに開発中の営業支援SaaS（MVP）。画面は架空データによる試作版で、一般公開前です。',
+    currentFeaturesJa: [
+      '顧客台帳（Excel / CSV）を取り込み、点検時期・契約更新・見積後のフォローなどの営業機会を洗い出す',
+      '確定アポ・昼休憩・帰社時刻を守りながら、1日の訪問計画と順路を自動で作成し、地図と時系列で表示',
+      '訪問先ごとに「前回点検から何日たったか」などの訪問理由を表示',
+      'スマートフォンで次の訪問先の確認、外部ナビの起動、訪問結果の記録',
+      '週表示のカレンダーで予定を動かし、キャンセルや空き時間には近くの候補を提案',
+    ],
+    businessApplicationsJa: [
+      '空調・ポンプ・フォークリフトなど、設備を保守する会社の巡回営業',
+      '定期点検・メンテナンス訪問のスケジュールと順路づくり',
+      '配送・検針・訪問サービスなど、移動を伴う現場業務の1日の計画（守るべき条件は業務ごとに設計が必要）',
+      'ベテラン営業の「次に行くべき先」の判断基準を、タグとルールで共有',
+    ],
+    technologyJa: [
+      'PC・スマートフォン対応のWebアプリ（PWA）',
+      '地図：MapLibre GL（国土地理院のベクトルタイルを加工した3D表示）',
+      'React / TanStack Router、Hono + oRPC、Cloudflare Workers + D1',
+    ],
+    screenshots: [
+      { src: 'assets/projects/revisit/app-1.jpg', alt: 'Revisit.の「今日の営業計画」画面。自動で作られた6件の訪問計画とその理由を左に、地図上の順路を右に表示している', width: 1200, height: 750 },
+      { src: 'assets/projects/revisit/app-2.jpg', alt: 'Revisit.のルート計画画面。訪問の順番・時刻・訪問理由を並べ替えながら、地図で順路を確認できる', width: 1200, height: 750 },
+      { src: 'assets/projects/revisit/app-3.jpg', alt: 'Revisit.の週表示カレンダー。確定アポと仮予定を区別して表示している', width: 1200, height: 750 },
+    ],
+    links: [],
+  },
+  {
+    id: 'seihon', title: 'Seihon', kind: 'Webサービス（準備中）', thumb: 'seihon', status: 'prototype',
+    headlineJa: '書きためた記事や動画を、出版できる一冊に。',
+    summaryJa: 'ブログやYouTubeから、Kindle本の原稿と表紙を作成',
+    statusNoteJa: 'サービス開始に向けて準備中です。紹介サイトは公開しています。',
+    currentFeaturesJa: [
+      'note・ブログ・YouTubeのURLやメモから、目次と章立てを作成',
+      'AIで全章の原稿を執筆・修正し、Kindle出版用の電子書籍（EPUB）と表紙を書き出す',
+      '縦書きのプレビューと、出版前の形式チェック',
+      'デスクトップ版エディターで、書き出したEPUBを直接編集',
+    ],
+    businessApplicationsJa: [
+      '社内ブログ・勉強会の動画・マニュアルを、一冊の手引き書や研修資料にまとめる',
+      '専門家・講師の発信を、書籍として顧客に届ける',
+      '散らばった文章を構成し直し、決まった形式のファイルに仕上げる文書作成の自動化',
+    ],
+    technologyJa: [
+      'React + Vite、Hono（Node.js）',
+      'AI：OpenAI / Anthropic / Gemini のAPIを切り替えて利用',
+      'EPUB生成と表紙画像の書き出し、Tauri製のデスクトップエディター',
+    ],
+    screenshots: site('seihon', 'Seihon', 640, 1600),
+    links: [{ label: '公式サイト', href: 'https://seihon.jso.app/' }],
   },
   {
     id: 'json-bay', title: 'JSON Bay', kind: 'Webツール', thumb: 'json-bay', status: 'published',
@@ -279,6 +335,8 @@ const PROOF = {
   'travel-atm': { domainJa: '海外での出金', capabilityJa: '複数条件の費用比較', transferJa: ['料金シミュレーター', '概算見積もり'], tagsJa: ['比較シミュレーション', '計算ロジック'] },
   'mossu': { domainJa: '休息・メンタルケア', capabilityJa: '継続を促すゲーム要素の設計', transferJa: ['習慣化支援', '従業員向けツール'], tagsJa: ['育成ゲーム', 'モバイル'] },
   'lofi-window': { domainJa: '集中・リラックス', capabilityJa: 'ライブ映像と音楽の組み合わせ', transferJa: ['店舗サイネージ', '待合室の演出'], tagsJa: ['ライブ映像', 'Webアプリ'] },
+  'revisit': { domainJa: '設備販売・保守の営業', capabilityJa: '営業機会の発掘と訪問計画の自動化', transferJa: ['訪問計画', 'ルート最適化', '期限管理'], tagsJa: ['ルート最適化', '地図', '業務SaaS', 'PWA'] },
+  'seihon': { domainJa: '個人出版・電子書籍', capabilityJa: '散らばった発信を、決まった形式の成果物に変換', transferJa: ['文書生成', '資料の再構成', 'ファイル書き出し'], tagsJa: ['生成AI', 'EPUB', '文書の自動生成'] },
   'seidoku': { domainJa: '読書・音声', capabilityJa: '端末内で動く音声読み上げ', transferJa: ['マニュアル読み上げ', '音声ガイド'], tagsJa: ['音声合成', 'オンデバイスAI', 'PWA'] },
 };
 for (const p of projects) Object.assign(p, PROOF[p.id] || {});
@@ -286,7 +344,7 @@ for (const p of projects) Object.assign(p, PROOF[p.id] || {});
 // Folder tints: colourful but translucent (glass folder).
 const categories = [
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
-    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
+    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app', 'revisit', 'seihon'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
   { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#06b6d4', color2: '#155e75',
     projectIds: ['agrilens', 'onvault', 'seidoku', 'bookleaf'], coverProjectIds: ['agrilens', 'onvault', 'seidoku'] },
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',

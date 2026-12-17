@@ -43,7 +43,8 @@ test('features and business applications are separate and non-empty; links are r
   for (const p of projects) {
     assert.ok(p.currentFeaturesJa.length > 0, p.id);
     assert.ok(p.businessApplicationsJa.length > 0, p.id);
-    assert.ok(p.links.length > 0, p.id);
+    // A pre-release prototype may have no public link yet; a published product must have one.
+    if (p.status === 'published') assert.ok(p.links.length > 0, p.id);
     for (const l of p.links) assert.match(l.href, /^(https:\/\/|\.\.\/)/, `${p.id} ${l.href}`);
     assert.ok(['published', 'prototype'].includes(p.status));
     assert.ok(p.capabilityJa && p.domainJa && p.transferJa?.length, `proof fields missing: ${p.id}`);
