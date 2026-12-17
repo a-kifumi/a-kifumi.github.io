@@ -372,7 +372,7 @@ for (const p of projects) Object.assign(p, PROOF[p.id] || {});
 // Folder tints: colourful but translucent (glass folder).
 const categories = [
   { id: 'operations', titleJa: '業務効率化', descriptionJa: '手作業・計算・定型業務を減らす仕組み', color: '#10b981', color2: '#065f46',
-    projectIds: ['houji-tool', 'kasane', 'json-bay', 'onvault', 'houji-app', 'routrait', 'revisit', 'seihon'], coverProjectIds: ['houji-tool', 'json-bay', 'kasane'] },
+    projectIds: ['routrait', 'revisit', 'onvault', 'seihon', 'houji-tool', 'houji-app', 'json-bay', 'kasane'], coverProjectIds: ['routrait', 'revisit', 'onvault'] },
   { id: 'ai', titleJa: 'AI・データ活用', descriptionJa: 'AIやデータを現場の判断に生かす仕組み', color: '#06b6d4', color2: '#155e75',
     projectIds: ['agrilens', 'onvault', 'seidoku', 'bookleaf'], coverProjectIds: ['agrilens', 'onvault', 'seidoku'] },
   { id: 'sales', titleJa: '集客・販路開拓', descriptionJa: '顧客が情報を見つけ、行動に移せる仕組み', color: '#f59e0b', color2: '#9a3412',
